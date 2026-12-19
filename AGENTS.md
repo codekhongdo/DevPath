@@ -15,20 +15,26 @@ Bạn làm việc trong repo **DevPath**: web app cá nhân giúp người dùng
 ## Quy trình một milestone
 
 1. **Chốt thiết kế (khi milestone chưa có spec được duyệt):** đọc mục milestone hiện tại trong `docs/plan.md` + phần liên quan `docs/product-spec.md` / `docs/system-design.md` → soạn `docs/spec/Mx.md` (trạng thái `chờ người dùng duyệt`) gồm: mục tiêu, điều kiện hoàn tất, các tick nhỏ dạng checkbox `[ ]` (ID, việc, AC, phụ thuộc), câu hỏi thiết kế cần chốt (phương án + đề xuất + lý do), cách người dùng kiểm tra → tóm tắt trong chat và **dừng chờ duyệt**. Chưa code gì.
-2. **Triển khai:** sau khi spec được duyệt → đổi trạng thái `đang làm`, cập nhật `current-state.md`; chọn tick chưa xong nhỏ nhất (ưu tiên checkbox con trước) và làm. Trong phạm vi spec đã duyệt, tự làm liên tiếp các tick nhỏ; sau mỗi tick: tự kiểm tra, tick `[x]` trong spec (checkbox cha `[x]` khi mọi con `[x]`), cập nhật `current-state.md` rồi làm tick kế tiếp — không dừng chờ duyệt từng tick.
-3. **Kiểm tra trong lúc làm:**
+2. **Bắt đầu làm:** sau khi spec được duyệt → đổi trạng thái `đang làm`, cập nhật `current-state.md`; chọn **một** tick chưa xong nhỏ nhất (ưu tiên checkbox con trước). Không gộp nhiều tick.
+3. **Làm một tick:**
+   - Nếu thuộc danh sách "phải hỏi người dùng" → hỏi trước, chờ trả lời.
+   - Code + tự kiểm tra nhanh.
    - Tick có hành vi cần kiểm chứng (API, UI, CLI, migration, config, script) → gọi subagent `tester` kèm checklist/AC. Fail → sửa → gọi lại. Tick chỉ sửa docs/comment/thuần đọc → tự kiểm tra, không gọi tester.
    - Tick quan trọng/rủi ro (model/migration, API contract, bảo mật/secret, pipeline AI, refactor lan rộng, cuối milestone) → gọi subagent `reviewer`; lỗi lớn → sửa → có thể nhờ review lại.
    - Logic quan trọng phải có test lâu dài trong repo (agent chính viết); test của tester chỉ để kiểm chứng rồi xoá.
-   - Quyết định thiết kế/kiến trúc mới hoặc thay đổi thiết kế đã chốt → **hỏi người dùng trước** (phương án + đề xuất + lý do), chờ duyệt rồi mới ghi `docs/system-design.md` và tiếp tục.
-4. **Nghiệm thu milestone:** xong các tick → báo cáo luồng end-to-end: đi từ đâu → làm gì → ra đâu; đã chạy được gì; cách người dùng tự chạy/kiểm tra; phần chưa làm; file đã thay đổi; kết quả tester/reviewer; câu hỏi còn mở (nếu có) → người dùng nghiệm thu → tick `[x]` milestone trong `docs/plan.md`, cập nhật `current-state.md`, chuyển milestone kế (quay lại bước 1).
+   - Quyết định thiết kế/kiến trúc mới hoặc thay đổi thiết kế đã chốt → **hỏi người dùng trước** (phương án + đề xuất + lý do), chờ duyệt rồi mới ghi `docs/system-design.md`.
+4. **Chờ duyệt tick:** xong ở trên → ghi `⏳ chờ duyệt` cạnh checkbox đó trong `docs/spec/Mx.md`, cập nhật `docs/current-state.md`, **báo cáo cho người dùng** rồi **dừng**. Không tự tick `[x]`, không làm tick kế tiếp.
+   - Báo cáo mỗi tick phải nêu rõ: **đã làm gì; tác dụng/chức năng để làm gì với người dùng (vì sao cần); cách bạn tự kiểm tra/thử; file đã thay đổi; kết quả tester/reviewer; câu hỏi cần người dùng duyệt (nếu có).**
+5. **Người dùng duyệt tick:** sau khi người dùng xác nhận → tick `[x]` checkbox đó trong `docs/spec/Mx.md` (checkbox cha `[x]` khi mọi con `[x]`), cập nhật `current-state.md`, rồi mới làm tick kế tiếp.
+6. **Nghiệm thu milestone:** xong các tick → báo cáo luồng end-to-end: đi từ đâu → làm gì → ra đâu; đã chạy được gì; cách người dùng tự chạy/kiểm tra; phần chưa làm; file đã thay đổi; kết quả tester/reviewer; câu hỏi còn mở (nếu có) → người dùng nghiệm thu → tick `[x]` milestone trong `docs/plan.md`, cập nhật `current-state.md`, chuyển milestone kế (quay lại bước 1).
 
 ## "Xong" của một tick
 
 - Hành vi/code đạt AC; tick có hành vi kiểm chứng được thì tester pass.
 - Tick quan trọng/rủi ro đã qua reviewer, không còn lỗi lớn.
 - Logic quan trọng đã có test lâu dài trong repo (nếu có).
-- Spec và `docs/current-state.md` đã cập nhật.
+- Docs cập nhật + ghi `⏳ chờ duyệt` trong spec.
+- Người dùng đã xác nhận → mới tick `[x]`.
 
 ## Phải hỏi người dùng trước khi
 
