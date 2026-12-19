@@ -1,11 +1,10 @@
 # DevPath — Kế hoạch triển khai MVP
 
-File này giữ **milestone tổng** theo từng chặng nhỏ (M0–M36). Việc chi tiết của một milestone nằm ở `docs/spec/Mx.md` — chỉ sinh khi bắt đầu milestone đó, phải được người dùng duyệt trước khi code, và không đọc lại sau khi milestone xong. Xong mỗi tick nhỏ trong spec cũng chờ người dùng duyệt rồi mới tick `[x]`.
+File này giữ **milestone tổng** theo từng chặng nhỏ (M0–M36). Việc chi tiết của từng milestone nằm ở `docs/spec/Mx.md` (chỉ tạo khi bắt đầu milestone, xem `AGENTS.md`). Tick `[x]` ở đây chỉ khi người dùng đã nghiệm thu milestone.
 
 - Trạng thái sống: `docs/current-state.md`
 - Spec sản phẩm: `docs/product-spec.md`
 - Kiến trúc: `docs/system-design.md`
-- Tick `[x]` ở đây chỉ khi người dùng đã nghiệm thu milestone.
 
 ## Phase 0 — Nền móng
 

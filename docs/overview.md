@@ -1,8 +1,6 @@
 # DevPath — Overview
 
 > File này + `docs/current-state.md` được OpenCode nạp sẵn mỗi phiên. Giữ ngắn, chỉ nội dung bền.
->
-> Quy trình: `docs/plan.md` chỉ giữ milestone tổng. Khi bắt đầu milestone Mx, agent soạn `docs/spec/Mx.md` (tách nhỏ đầu việc) để người dùng duyệt rồi mới code; xong mỗi tick nhỏ cũng chờ người dùng duyệt. Milestone xong thì không đọc lại spec cũ.
 
 ## DevPath là gì
 
@@ -48,7 +46,3 @@ Web app **cá nhân, một người dùng, web desktop, chạy local**: dùng AI
 | `docs/system-design.md` | Kiến trúc, stack, data model, API, pipeline AI | Khi chạm kiến trúc/dữ liệu/API |
 | `docs/product-spec.md` | Đặc tả sản phẩm MVP đầy đủ | Khi cần chi tiết hành vi sản phẩm |
 | `AGENTS.md` | Luật làm việc của agent | Tự nạp |
-
-## Thứ tự đọc cho người mới
-
-1. `docs/overview.md` (file này) → 2. `docs/current-state.md` → 3. phần milestone hiện tại của `docs/plan.md` → 4. `docs/spec/Mx.md` của milestone đang làm (nếu đã có) → 5. `docs/system-design.md` khi cần.
