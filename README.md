@@ -44,9 +44,13 @@ Hai thứ **không bao giờ** nằm trong repo hay database: `.env` và mọi t
 Sẽ điền đầy đủ ở **M0-F2e** (sau khi scaffold xong). Dự kiến:
 
 ```text
-# backend
-cd backend && uv sync && uv run alembic upgrade head
-uv run uvicorn app.main:app --reload --port 8000
+# từ root repo
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -e "backend[dev]"
+cd backend
+alembic upgrade head
+uvicorn app.main:app --reload --port 8000
 # frontend
 cd frontend && npm install && npm run dev
 ```
