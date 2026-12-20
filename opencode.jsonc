@@ -11,12 +11,13 @@
       "*.env.example": "allow"
     }
   },
-  // Playwright MCP chỉ bật khi cần kiểm tra UI
+  // Playwright MCP để kiểm tra UI khi cần
   "mcp": {
-    "playwright": {
-      "type": "local",
-      "command": ["npx", "-y", "@playwright/mcp@latest"],
-      "enabled": false
+    "servers": {
+      "playwright": {
+        "type": "local",
+        "command": ["npx", "-y", "@playwright/mcp@latest"]
+      }
     }
   }
 }

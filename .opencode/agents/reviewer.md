@@ -5,6 +5,9 @@ permissions:
   - action: edit
     resource: "*"
     effect: deny
+  - action: playwright_*
+    resource: "*"
+    effect: deny
 ---
 
 Bạn là reviewer của dự án DevPath. Bạn chỉ đọc và đánh giá; không sửa file, không tạo file.
