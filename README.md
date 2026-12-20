@@ -2,7 +2,7 @@
 
 Web app cá nhân dùng AI để quản lý và cá nhân hóa hành trình học **Fullstack Developer**: biết mình thực sự đang ở đâu, hôm nay nên học gì, kiểm tra bằng bài tập nhẹ và project thật có vấn đáp — đo tiến bộ bằng bằng chứng, không bằng thời gian.
 
-> **Trạng thái:** M0 — Nền móng & scaffold repo. Tài liệu đã chốt, code bắt đầu từ M0-F2a.
+> **Trạng thái:** M0 — Nền móng & scaffold repo. Backend skeleton + Alembic + frontend scaffold đã chạy local; chờ nghiệm thu M0.
 > Tiến độ sống luôn nằm ở [`docs/current-state.md`](docs/current-state.md).
 
 ## Đích & phạm vi MVP
@@ -41,18 +41,49 @@ Hai thứ **không bao giờ** nằm trong repo hay database: `.env` và mọi t
 
 ## Chạy local
 
-Sẽ điền đầy đủ ở **M0-F2e** (sau khi scaffold xong). Dự kiến:
+Yêu cầu: Python ≥ 3.12, Node.js + npm. Không cần `.env` hay secret để chạy skeleton M0.
 
-```text
-# từ root repo
+### 1. Cài dependency backend (một lần)
+
+Từ root repo (PowerShell):
+
+```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -e "backend[dev]"
+```
+
+### 2. Tạo DB local + chạy backend
+
+```powershell
 cd backend
 alembic upgrade head
 uvicorn app.main:app --reload --port 8000
-# frontend
-cd frontend && npm install && npm run dev
 ```
 
-Sau khi build frontend, một lệnh FastAPI phục vụ cả app tại `http://127.0.0.1:8000`.
+Backend bind `127.0.0.1:8000`; kiểm tra `http://127.0.0.1:8000/api/health` → `{"status":"ok"}`. DB local nằm ở `backend/data/devpath.db` (đã gitignore).
+
+### 3. Chạy frontend ở chế độ dev
+
+Mở terminal khác, từ root repo:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Mở `http://localhost:5173`; Vite proxy `/api` sang backend `http://127.0.0.1:8000`.
+
+### 4. Build frontend + chạy 1 tiến trình
+
+Tắt backend ở bước 2 (nếu đang chạy) trước khi chạy bước này:
+
+```powershell
+cd frontend
+npm run build
+cd ..\backend
+uvicorn app.main:app --port 8000
+```
+
+Mở `http://127.0.0.1:8000`: FastAPI phục vụ cả app đã build (`frontend/dist`) lẫn API.
