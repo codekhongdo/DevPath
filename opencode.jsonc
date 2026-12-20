@@ -2,20 +2,21 @@
   "$schema": "https://opencode.ai/config.json",
   // Nạp sẵn mỗi phiên: bức tranh dự án + tiến độ sống (tự làm mới khi file đổi)
   "instructions": ["docs/overview.md", "docs/current-state.md"],
-  "permissions": [
-    { "action": "read", "resource": "*", "effect": "allow" },
-    // Chặn đọc file bí mật (giữ ngoại lệ cho file mẫu)
-    { "action": "read", "resource": "*.env", "effect": "deny" },
-    { "action": "read", "resource": "*.env.*", "effect": "deny" },
-    { "action": "read", "resource": "*.env.example", "effect": "allow" }
-  ],
-  // Playwright MCP để kiểm tra UI khi cần
+  "permission": {
+    "read": {
+      "*": "allow",
+      // Chặn đọc file bí mật, giữ ngoại lệ cho file mẫu
+      "*.env": "deny",
+      "*.env.*": "deny",
+      "*.env.example": "allow"
+    }
+  },
+  // Playwright MCP chỉ bật khi cần kiểm tra UI
   "mcp": {
-    "servers": {
-      "playwright": {
-        "type": "local",
-        "command": ["npx", "-y", "@playwright/mcp@latest"]
-      }
+    "playwright": {
+      "type": "local",
+      "command": ["npx", "-y", "@playwright/mcp@latest"],
+      "enabled": false
     }
   }
 }
