@@ -2,35 +2,28 @@
   "$schema": "https://opencode.ai/config.json",
   // Nạp sẵn mỗi phiên: bức tranh dự án + tiến độ sống (tự làm mới khi file đổi)
   "instructions": ["docs/overview.md", "docs/current-state.md"],
-  "permission": {
-  // Không cho AI đọc file chứa secret
-  "read": {
-    "*": "allow",
-    "*.env": "deny",
-    "*.env.*": "deny",
-    "*.env.example": "allow"
-  },
+  "permissions": [
+  // Đọc code trong repo
+  { "action": "read", "resource": "*", "effect": "allow" },
+  { "action": "read", "resource": "*.env", "effect": "deny" },
+  { "action": "read", "resource": "*.env.*", "effect": "deny" },
+  { "action": "read", "resource": "*.env.example", "effect": "allow" },
 
-  // Không cho AI sửa file chứa secret
-  "edit": {
-    "*.env": "deny",
-    "*.env.*": "deny",
-    "*.env.example": "allow"
-  },
+  // Sửa code trong repo nhưng không sửa secret
+  { "action": "edit", "resource": "*", "effect": "allow" },
+  { "action": "edit", "resource": "*.env", "effect": "deny" },
+  { "action": "edit", "resource": "*.env.*", "effect": "deny" },
+  { "action": "edit", "resource": "*.env.example", "effect": "allow" },
 
-  // Tránh tìm kiếm nội dung secret qua grep mà không hỏi
-  "grep": "ask",
+  // Không truy cập ngoài repo hoặc chạy Shell tự do
+  { "action": "external_directory", "resource": "*", "effect": "ask" },
+  { "action": "grep", "resource": "*", "effect": "ask" },
+  { "action": "shell", "resource": "*", "effect": "ask" },
 
-  // Shell mặc định phải hỏi
-  "bash": {
-    "*": "ask",
-
-    // Chỉ tự chạy các lệnh kiểm tra an toàn
-    "git status *": "allow",
-    "git diff *": "allow",
-    "pytest *": "allow"
-  }
-},
+  // Lệnh kiểm tra Git thông thường
+  { "action": "shell", "resource": "git status *", "effect": "allow" },
+  { "action": "shell", "resource": "git diff *", "effect": "allow" }
+],
   // Playwright MCP để kiểm tra UI khi cần
   "mcp": {
     "servers": {
