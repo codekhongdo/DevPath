@@ -3,14 +3,32 @@
   // Nạp sẵn mỗi phiên: bức tranh dự án + tiến độ sống (tự làm mới khi file đổi)
   "instructions": ["docs/overview.md", "docs/current-state.md"],
   "permission": {
-    "read": {
-      "*": "allow",
-      // Chặn đọc file bí mật, giữ ngoại lệ cho file mẫu
-      "*.env": "deny",
-      "*.env.*": "deny",
-      "*.env.example": "allow"
-    }
+  // Không cho AI đọc file chứa secret
+  "read": {
+    "*": "allow",
+    "*.env": "deny",
+    "*.env.*": "deny",
+    "*.env.example": "allow"
   },
+
+  // Không cho AI sửa file chứa secret
+  "edit": {
+    "*.env": "deny",
+    "*.env.*": "deny",
+    "*.env.example": "allow"
+  },
+
+  // Tránh tìm kiếm nội dung secret qua grep mà không hỏi
+  "grep": "ask",
+
+  // Shell mặc định phải hỏi
+  "bash": {
+    "*": "ask",
+
+    // Chỉ tự chạy lệnh kiểm tra trạng thái Git
+    "git status *": "allow"
+  }
+},
   // Playwright MCP để kiểm tra UI khi cần
   "mcp": {
     "servers": {
