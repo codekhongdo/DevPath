@@ -1,5 +1,5 @@
 {
-  "$schema": "https://opencode.ai",
+  "$schema": "https://opencode.ai/config.json",
   "instructions": ["docs/overview.md", "docs/current-state.md"],
   "permissions": [
     { "action": "read", "resource": "*", "effect": "allow" },
@@ -15,8 +15,24 @@
     { "action": "shell", "resource": "*", "effect": "ask" },
     { "action": "shell", "resource": "git status *", "effect": "allow" },
     { "action": "shell", "resource": "git diff *", "effect": "allow" },
-    { "action": "shell", "resource": "pytest *", "effect": "allow" }
+    { "action": "shell", "resource": "pytest *", "effect": "allow" },
+    { "action": "webfetch", "resource": "*", "effect": "ask" },
+    { "action": "websearch", "resource": "*", "effect": "ask" }
   ],
+  "agents": {
+    "reviewer": {
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "playwright_*", "resource": "*", "effect": "deny" }
+      ]
+    },
+    "tester": {
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "edit", "resource": ".tmp-tests/**", "effect": "allow" }
+      ]
+    }
+  },
   "mcp": {
     "servers": {
       "playwright": {
