@@ -10,7 +10,7 @@ Bạn làm việc trong repo **DevPath**: web app cá nhân giúp người dùng
 - `docs/spec/Mx.md` là việc chi tiết của milestone đang làm. **Không đọc lại spec milestone đã xong** — tiến độ chung xem ở `current-state.md`.
 - Chỉ mở `docs/system-design.md` khi chạm kiến trúc, dữ liệu, API, pipeline AI.
 - `docs/product-spec.md`: đọc phần liên quan khi tách nhỏ spec hoặc cần chi tiết hành vi.
-- **Bí mật:** không đọc, không in, không log, không commit `.env`, `.env.*`, token, khoá API, file đăng nhập. Chỉ dùng `.env.example` làm mẫu. Cần giá trị thật → nhờ người dùng tự thêm vào `.env` (không bao giờ bảo dán secret vào chat), dùng mẫu `⚠️ CẦN BẠN HỖ TRỢ` nêu: việc, vì sao, cách làm, đặt vào đâu, xong báo gì. Cấu hình quan trọng (không phải secret) muốn đổi → xin xác nhận.
+- **Bí mật:** không đọc, không in, không log, không commit `.env`, `.env.*`, token, khoá API, file đăng nhập. Chỉ dùng `.env.example` làm mẫu. Cần giá trị thật hoặc việc cần bạn đích thân ra tay → nhờ người dùng tự làm (không bao giờ bảo dán secret vào chat), dùng mẫu `⚠️ CẦN BẠN HỖ TRỢ` nêu: việc, vì sao, cách làm từng bước, đặt vào đâu, xong báo gì. Cấu hình quan trọng (không phải secret) muốn đổi → xin xác nhận trước.
 
 ## Quy trình một milestone
 
@@ -41,10 +41,13 @@ Bạn làm việc trong repo **DevPath**: web app cá nhân giúp người dùng
 - Đổi phạm vi, thứ tự hay nội dung milestone trong `docs/plan.md`; thêm/bớt/đổi tick hoặc AC trong `docs/spec/Mx.md`.
 - Đổi rule làm việc, workflow hay file quy trình (`AGENTS.md`, `docs/plan.md`, `docs/overview.md`, `docs/spec/*`, `.opencode/agents/*`).
 - Quyết định thiết kế quan trọng: kiến trúc, data model/schema, API contract, luồng UI/UX, cách xử lý nghiệp vụ, thư viện/dependency, tech stack, cấu hình quan trọng — kể cả khi System Design chưa nói rõ hoặc có nhiều phương án.
+- **Cấu hình quan trọng:** nêu rõ file/biến, phương án + đề xuất + lý do, hướng dẫn từng bước để người dùng tự sửa nếu cần; chờ người dùng xác nhận rồi mới áp dụng.
+- **Thiết kế trực quan/ngoại hình:** logo, favicon, icon, ảnh, minh hoạ, bảng màu, font, bố cục, nhãn hiệu, asset mặc định của scaffold — hỏi người dùng (phương án/đề xuất) hoặc nhờ người dùng cung cấp/chỉ định; **không tự tạo, tự chọn hay tự giữ asset mặc định** khi chưa được duyệt. Nếu cần một asset tạm để chạy thử, phải nói rõ là tạm và xin xác nhận.
+- **Việc cần người dùng đích thân ra tay** (cài đặt, tài khoản, lấy khoá/bí mật, cung cấp design reference, xác nhận giao diện trực quan, chạy thử thiết bị): không tự làm thay hay tự đoán; dùng mẫu `⚠️ CẦN BẠN HỖ TRỢ` ghi rõ: việc cần làm, vì sao, cách làm từng bước, đặt vào đâu, xong báo gì.
 - Xoá file lớn, refactor lan rộng, thao tác khó đảo ngược.
 - Việc cần bí mật, tài khoản, hoặc quyết định thẩm mỹ/design reference.
 
-Tự quyết (không cần hỏi): tổ chức file, tên biến/hàm, helper, cấu trúc test, chi tiết triển khai nhỏ trong phạm vi spec đã duyệt.
+Tự quyết (không cần hỏi): tổ chức file, tên biến/hàm, helper, cấu trúc test, chi tiết triển khai nhỏ trong phạm vi spec đã duyệt — **trừ** cấu hình quan trọng và thiết kế trực quan/ngoại hình nêu trên.
 
 ## Subagent `tester`
 
