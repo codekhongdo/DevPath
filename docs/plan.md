@@ -8,7 +8,7 @@ File này giữ **milestone tổng** theo từng chặng nhỏ (M0–M36). Việ
 
 ## Phase 0 — Nền móng
 
-### [ ] M0 — Nền móng & scaffold repo
+### [x] M0 — Nền móng & scaffold repo
 
 - **Mục tiêu:** chốt cách làm và dựng bộ khung chạy local được.
 - **Kết quả chính:** System Design + workflow spec-theo-milestone; backend venv + FastAPI + `GET /api/health` + Alembic tạo DB rỗng + pytest; frontend React + TS + Vite + Tailwind gọi health qua proxy; build xong FastAPI phục vụ cả app; README lệnh chạy; không cần secret.

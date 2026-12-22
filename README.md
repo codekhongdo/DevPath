@@ -2,7 +2,7 @@
 
 Web app cá nhân dùng AI để quản lý và cá nhân hóa hành trình học **Fullstack Developer**: biết mình thực sự đang ở đâu, hôm nay nên học gì, kiểm tra bằng bài tập nhẹ và project thật có vấn đáp — đo tiến bộ bằng bằng chứng, không bằng thời gian.
 
-> **Trạng thái:** M0 — Nền móng & scaffold repo. Backend skeleton + Alembic + frontend scaffold đã chạy local; chờ nghiệm thu M0.
+> **Trạng thái:** M0 — Nền móng & scaffold repo ✅ đã nghiệm thu. Milestone kế tiếp: M1 — Catalog unit & seed.
 > Tiến độ sống luôn nằm ở [`docs/current-state.md`](docs/current-state.md).
 
 ## Đích & phạm vi MVP
