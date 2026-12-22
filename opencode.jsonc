@@ -1,5 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
+  "model": "opencode/deepseek-v4.1-flash-free",
   "instructions": ["docs/overview.md", "docs/current-state.md"],
   "permissions": [
     { "action": "read", "resource": "*", "effect": "allow" },
@@ -21,12 +22,14 @@
   ],
   "agents": {
     "reviewer": {
+      "model": "opencode/subq-savant-1.4-free",
       "permissions": [
         { "action": "edit", "resource": "*", "effect": "deny" },
         { "action": "playwright_*", "resource": "*", "effect": "deny" }
       ]
     },
     "tester": {
+      "model": "opencode/hy4-flash-free",
       "permissions": [
         { "action": "edit", "resource": "*", "effect": "deny" },
         { "action": "edit", "resource": ".tmp-tests/**", "effect": "allow" }
