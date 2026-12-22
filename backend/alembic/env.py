@@ -4,6 +4,7 @@ from alembic import context
 from sqlalchemy import pool
 
 from app.db import engine
+from app.models import Base
 
 # Config Alembic lấy từ alembic.ini.
 config = context.config
@@ -11,8 +12,7 @@ config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name, disable_existing_loggers=False)
 
-# Chưa có bảng nghiệp vụ; sẽ gắn Base.metadata khi thêm models.
-target_metadata = None
+target_metadata = Base.metadata
 
 
 def run_migrations_offline() -> None:
