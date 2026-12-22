@@ -211,7 +211,7 @@ Thứ tự ưu tiên cố định, không AI tự chọn:
 | GitHub | `GET /github/status` (chỉ có/thiếu token), `GET /github/repos`, `PUT /settings/github-repos`, `POST /github/scan` |
 | Chẩn đoán | `POST /diagnostics/start`, `POST /diagnostics/{attempt_id}/submit`, `POST /diagnostics/finish`, `GET /diagnostics/latest` |
 | Today | `GET /today` |
-| Unit / Session | `GET /units/{unit_id}`, `GET/PUT /sessions/{unit_id}/draft`, `POST /sessions/{unit_id}/probe`, `POST /sessions/{unit_id}/learn`, `POST /units/{unit_id}/material/regenerate`, `POST /sessions/{unit_id}/prove/start`, `POST /sessions/{unit_id}/prove/submit`, `POST /sessions/{unit_id}/commit` |
+| Unit / Session | `GET /units` (lọc `?module=`), `GET /units/{unit_id}` (kèm `prereqs`), `GET/PUT /sessions/{unit_id}/draft`, `POST /sessions/{unit_id}/probe`, `POST /sessions/{unit_id}/learn`, `POST /units/{unit_id}/material/regenerate`, `POST /sessions/{unit_id}/prove/start`, `POST /sessions/{unit_id}/prove/submit`, `POST /sessions/{unit_id}/commit` |
 | Chat | `POST /chat` (SSE) |
 | Warm-up | `POST /warmups/{unit_id}/answer` |
 | Nợ / detour | `GET/POST /debts`, `PATCH /debts/{id}`, `POST /detours`, `POST /detours/{id}/submit` |
