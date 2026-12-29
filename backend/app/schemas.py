@@ -38,8 +38,16 @@ class PrereqRef(BaseModel):
     target_level: int
 
 
+class LearnBrief(BaseModel):
+    why: str
+    key_points: list[str]
+    self_questions: list[str]
+
+
 class UnitDetail(UnitSummary):
     prereqs: list[PrereqRef]
+    probe: str | None = None
+    learn: LearnBrief | None = None
 
 
 class ErrorDetail(BaseModel):

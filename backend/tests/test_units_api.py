@@ -161,7 +161,7 @@ def test_unit_detail_with_prereqs(api: tuple[TestClient, sessionmaker[Session]])
     response = client.get("/api/units/py-functions")
     assert response.status_code == 200
     data = response.json()
-    assert set(data) == SUMMARY_FIELDS | {"prereqs"}
+    assert set(data) == SUMMARY_FIELDS | {"prereqs", "probe", "learn"}
     assert data["id"] == "py-functions"
     assert data["current_level"] == 0
     assert data["last_observed_at"] is None
@@ -328,3 +328,47 @@ def test_health_still_works_alongside_units(
 ) -> None:
     client, _ = api
     assert client.get("/api/health").json() == {"status": "ok"}
+
+
+def test_unit_detail_includes_probe_and_learn_from_seed_content(
+    api: tuple[TestClient, sessionmaker[Session]],
+) -> None:
+    client, session_factory = api
+    with session_factory() as session:
+        load_seed(session=session)
+    response = client.get("/api/units/py-functions")
+    assert response.status_code == 200
+    data = response.json()
+    assert isinstance(data["probe"], str) and data["probe"].strip()
+    assert set(data["learn"]) == {"why", "key_points", "self_questions"}
+    assert data["learn"]["why"].strip()
+    assert 3 <= len(data["learn"]["key_points"]) <= 5
+    assert 1 <= len(data["learn"]["self_questions"]) <= 2
+    # Mỗi unit khác nhau phải trả đúng nội dung của unit đó.
+    other = client.get("/api/units/py-oop").json()
+    assert other["probe"] != data["probe"]
+    assert other["learn"] != data["learn"]
+
+
+def test_unit_detail_non_seed_unit_has_null_probe_and_learn(
+    api: tuple[TestClient, sessionmaker[Session]],
+) -> None:
+    client, session_factory = api
+    with session_factory() as session:
+        _add_unit(session, "custom-unit", "mod-a", 1)
+        session.commit()
+    data = client.get("/api/units/custom-unit").json()
+    assert data["probe"] is None
+    assert data["learn"] is None
+
+
+def test_list_units_stays_compact_without_probe_and_learn(
+    api: tuple[TestClient, sessionmaker[Session]],
+) -> None:
+    client, session_factory = api
+    with session_factory() as session:
+        load_seed(session=session)
+    units = client.get("/api/units").json()
+    assert len(units) == 15
+    assert all("probe" not in unit and "learn" not in unit for unit in units)
+    assert all(set(unit) == SUMMARY_FIELDS for unit in units)

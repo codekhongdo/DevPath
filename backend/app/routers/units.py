@@ -7,12 +7,13 @@ from sqlalchemy.orm import Session
 
 from app.db import get_db
 from app.models import Unit
-from app.schemas import ErrorResponse, PrereqRef, UnitDetail, UnitSummary
+from app.schemas import ErrorResponse, LearnBrief, PrereqRef, UnitDetail, UnitSummary
 from app.services.progress import (
     UnitProgress,
     get_unit_progress,
     list_unit_progress,
 )
+from app.services.session_content import SessionContentError, get_session_content
 
 router = APIRouter(prefix="/api/units", tags=["units"])
 
@@ -76,4 +77,27 @@ def get_unit(unit_id: str, db: Session = Depends(get_db)) -> UnitDetail | JSONRe
         if pid in by_id
     ]
     summary = _to_summary(unit, progress)
-    return UnitDetail(**summary.model_dump(), prereqs=prereqs)
+    try:
+        content = get_session_content().get(unit_id)
+    except SessionContentError as exc:
+        return JSONResponse(
+            status_code=500,
+            content={
+                "error": {
+                    "code": "session_content_invalid",
+                    "message": "Nội dung Session tĩnh trong seed không hợp lệ.",
+                    "detail": exc.errors,
+                }
+            },
+        )
+    probe = content.probe_question if content else None
+    learn = (
+        LearnBrief(
+            why=content.learn.why,
+            key_points=list(content.learn.key_points),
+            self_questions=list(content.learn.self_questions),
+        )
+        if content
+        else None
+    )
+    return UnitDetail(**summary.model_dump(), prereqs=prereqs, probe=probe, learn=learn)

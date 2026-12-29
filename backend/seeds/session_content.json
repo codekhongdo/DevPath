@@ -1,0 +1,257 @@
+{
+  "py-setup": {
+    "probe_question": "Nếu hai project Python cần hai phiên bản thư viện khác nhau, bạn tách môi trường bằng cách nào?",
+    "learn": {
+      "why": "Mỗi project cần môi trường chạy riêng để không xung đột phiên bản thư viện và tái lập được trên máy khác.",
+      "key_points": [
+        "Kiểm tra Python bằng `python --version` (hoặc `python3 --version`).",
+        "Tạo môi trường ảo bằng `python -m venv .venv`; bật bằng `.venv\\Scripts\\Activate.ps1` (Windows) hoặc `source .venv/bin/activate`.",
+        "Khi đã bật venv, `pip install` ghi thư viện vào `.venv` của project, không đụng Python hệ thống.",
+        "Khóa phiên bản bằng `requirements.txt` (`pip freeze > requirements.txt`) và cài lại bằng `pip install -r requirements.txt`.",
+        "Không commit thư mục `.venv` vào git."
+      ],
+      "self_questions": [
+        "Làm sao biết terminal đang dùng Python của venv chứ không phải Python hệ thống?",
+        "Vì sao nên ghi `requirements.txt` thay vì chỉ nhớ đã cài gì?"
+      ]
+    }
+  },
+  "py-syntax": {
+    "probe_question": "`\"3\" + 2` trong Python cho kết quả gì và vì sao?",
+    "learn": {
+      "why": "Nắm kiểu dữ liệu và toán tử giúp tránh lỗi ngầm khi tính toán, so sánh và chuyển đổi dữ liệu.",
+      "key_points": [
+        "Biến gán bằng `=`, tên theo snake_case; không cần khai báo kiểu trước.",
+        "Kiểu cơ bản: `int`, `float`, `str`, `bool`, `None`; `type(x)` cho biết kiểu hiện tại.",
+        "Toán tử số: `+ - * / // % **`; `/` luôn trả `float`, `//` chia lấy phần nguyên.",
+        "So sánh trả `bool`: `==`, `!=`, `<`, `<=`, `>`, `>=`; nối điều kiện bằng `and`, `or`, `not`.",
+        "Ép kiểu tường minh bằng `int()`, `float()`, `str()`; cộng chuỗi với số phải ép kiểu trước."
+      ],
+      "self_questions": [
+        "Khác nhau giữa `5 / 2` và `5 // 2` là gì?",
+        "Làm sao kiểm tra một giá trị có phải số nguyên trước khi cộng?"
+      ]
+    }
+  },
+  "py-control-flow": {
+    "probe_question": "Khi nào bạn dùng `for` và khi nào dùng `while`?",
+    "learn": {
+      "why": "Rẽ nhánh và vòng lặp là cách điều khiển luồng chương trình để xử lý điều kiện và lặp dữ liệu.",
+      "key_points": [
+        "`if / elif / else` chọn nhánh theo điều kiện; Python dùng thụt lề để xác định khối lệnh.",
+        "`for` duyệt phần tử của iterable (list, str, range); `while` lặp khi điều kiện còn đúng.",
+        "`break` thoát vòng lặp ngay; `continue` bỏ qua phần còn lại của lượt hiện tại.",
+        "`enumerate(seq)` lấy cả chỉ số và giá trị; `zip(a, b)` ghép hai dãy song song.",
+        "Cẩn thận vòng lặp `while` không đổi điều kiện gây lặp vô hạn."
+      ],
+      "self_questions": [
+        "Khi nào khối `else` của vòng `for` được chạy?",
+        "Vì sao `for item in items:` thường rõ và ít lỗi hơn `while i < len(items):`?"
+      ]
+    }
+  },
+  "py-functions": {
+    "probe_question": "Sự khác nhau giữa tham số mặc định và tham số từ khóa là gì?",
+    "learn": {
+      "why": "Chia code thành hàm giúp tái sử dụng, đặt tên cho ý định và kiểm soát dữ liệu vào/ra.",
+      "key_points": [
+        "Khai báo hàm bằng `def ten_ham(tham_so):` và trả kết quả bằng `return`; không `return` trả `None`.",
+        "Tham số có thể truyền theo vị trí hoặc theo từ khóa (`f(x, y=2)`).",
+        "Không dùng list/dict rỗng làm giá trị mặc định (`def f(items=[])`); dùng `None` rồi khởi tạo bên trong.",
+        "Biến trong hàm là local; muốn đọc biến ngoài thì được, gán lại cần khai báo `global`/`nonlocal` và nên tránh.",
+        "Hàm ngắn, một việc, tên động từ rõ nghĩa; trả về giá trị thay vì in ra khi cần tái sử dụng."
+      ],
+      "self_questions": [
+        "Vì sao `def add(item, items=[]):` có thể gây lỗi dữ liệu rò giữa các lần gọi?",
+        "Closure là gì và nó giữ biến ngoài bằng cách nào?"
+      ]
+    }
+  },
+  "py-strings": {
+    "probe_question": "Bạn tạo một chuỗi chèn biến số mà không dùng dấu `+` bằng cách nào?",
+    "learn": {
+      "why": "Xử lý chuỗi tốt giúp đọc/ghi dữ liệu văn bản, hiển thị thông báo và chuẩn hoá input người dùng.",
+      "key_points": [
+        "Chuỗi là bất biến: `strip()`, `lower()`, `replace()`, `split()`, `join()` trả chuỗi mới chứ không sửa chuỗi gốc.",
+        "Cắt chuỗi bằng chỉ số và slice `s[start:end:step]`; chỉ số âm tính từ cuối.",
+        "f-string `f\"Xin chào {ten}\"` là cách định dạng chuẩn, hỗ trợ biểu thức và format (`{pi:.2f}`).",
+        "Kiểm tra chuỗi con bằng `in`; tìm vị trí bằng `find()` (trả `-1` nếu không thấy).",
+        "`join()` hiệu quả hơn cộng nhiều chuỗi trong vòng lặp."
+      ],
+      "self_questions": [
+        "Sự khác biệt giữa `s.split()` và `s.split(\",\")` là gì?",
+        "Làm sao chuẩn hoá input người dùng có khoảng trắng thừa và chữ hoa/thường?"
+      ]
+    }
+  },
+  "py-collections": {
+    "probe_question": "Khi nào bạn chọn `set` thay vì `list`?",
+    "learn": {
+      "why": "Chọn đúng kiểu collection giúp code rõ ý định, nhanh hơn và tránh trùng lặp dữ liệu không cần thiết.",
+      "key_points": [
+        "`list` có thứ tự, sửa được, truy cập theo chỉ số; `tuple` có thứ tự, không sửa được, phù hợp dữ liệu cố định.",
+        "`dict` ánh xạ khóa → giá trị, tra cứu nhanh theo khóa; `set` lưu phần tử duy nhất, không có thứ tự, kiểm tra `in` nhanh.",
+        "Duyệt: `for item in xs`, `for key, value in d.items()`, `enumerate`, `zip`.",
+        "Comprehension `[f(x) for x in xs if cond]` và `{k: v for ...}` ngắn gọn nhưng đừng lồng quá sâu.",
+        "Cẩn thận `dict.get(key, default)` thay vì `d[key]` khi khóa có thể thiếu."
+      ],
+      "self_questions": [
+        "Vì sao kiểm tra `x in set` thường nhanh hơn `x in list` với dữ liệu lớn?",
+        "Khi nào nên dùng `defaultdict` hoặc `Counter`?"
+      ]
+    }
+  },
+  "py-files-json": {
+    "probe_question": "Vì sao nên dùng `with open(...)` khi đọc/ghi file?",
+    "learn": {
+      "why": "Ứng dụng thực tế đọc/ghi file và JSON: cấu hình, log, dữ liệu người dùng; cần đóng file đúng và xử lý đường dẫn an toàn.",
+      "key_points": [
+        "`with open(path, mode=\"r\", encoding=\"utf-8\") as f:` tự đóng file kể cả khi có lỗi.",
+        "Chế độ: `\"r\"` đọc, `\"w\"` ghi đè, `\"a\"` nối thêm, `\"rb\"`/`\"wb\"` đọc/ghi nhị phân.",
+        "`pathlib.Path` ghép đường dẫn bằng `/`, đọc `read_text()`, ghi `write_text()`, lấy `.parent`, `.name`, `.suffix`.",
+        "`json.load(f)` / `json.loads(text)` đọc JSON; `json.dump(obj, f, ensure_ascii=False, indent=2)` ghi JSON.",
+        "Đọc file có thể ném `FileNotFoundError` hoặc `json.JSONDecodeError`; xử lý hoặc để lỗi nổi rõ ràng."
+      ],
+      "self_questions": [
+        "Vì sao luôn chỉ định `encoding=\"utf-8\"` khi đọc/ghi văn bản?",
+        "Làm sao ghi JSON tiếng Việt mà không bị mã hoá thành `\\u...`?"
+      ]
+    }
+  },
+  "py-errors": {
+    "probe_question": "Vì sao bắt `except Exception:` tràn lan thường bị xem là thói quen xấu?",
+    "learn": {
+      "why": "Xử lý lỗi đúng giúp chương trình thất bại rõ ràng, không che lỗi thật và cho người dùng thông báo có ích.",
+      "key_points": [
+        "Lỗi trong Python là exception; không bắt thì chương trình dừng và in traceback.",
+        "`try / except / else / finally`: bắt đúng loại lỗi trong `except`, chạy `else` khi không lỗi, `finally` luôn chạy.",
+        "`raise ValueError(\"thông báo\")` để báo lỗi chủ động; có thể dùng `raise ... from exc` để giữ nguyên nhân.",
+        "Tạo custom exception bằng class kế thừa `Exception` khi muốn phân biệt lỗi nghiệp vụ.",
+        "Chỉ bắt loại lỗi dự đoán được và xử lý thực sự; đừng nuốt lỗi im lặng."
+      ],
+      "self_questions": [
+        "Khi nào nên dùng `else` thay vì đặt code thành công ngay trong `try`?",
+        "Khác nhau giữa lỗi lập trình (bug) và lỗi dữ liệu đầu vào cần xử lý?"
+      ]
+    }
+  },
+  "py-modules": {
+    "probe_question": "`if __name__ == \"__main__\":` có tác dụng gì?",
+    "learn": {
+      "why": "Biết tách module/package giúp project dễ đọc, tránh code chạy ngoài ý muốn khi import và tổ chức code lớn.",
+      "key_points": [
+        "Mỗi file `.py` là một module; `import ten_module` hoặc `from ten_module import ham`.",
+        "Package là thư mục gom nhiều module theo nhóm; cấu trúc package cần đường dẫn import rõ ràng.",
+        "`if __name__ == \"__main__\":` chỉ chạy khi file được chạy trực tiếp, không chạy khi bị import.",
+        "Import tuyệt đối từ gốc package rõ ràng hơn import tương đối; tránh import vòng.",
+        "Chạy module bằng `python -m package.module` để import đúng gốc project."
+      ],
+      "self_questions": [
+        "Vì sao `import my_script` có thể gây code chạy ngoài ý muốn nếu thiếu khối `__main__`?",
+        "Khi nào nên tách một file thành nhiều module?"
+      ]
+    }
+  },
+  "py-typing": {
+    "probe_question": "Type hints trong Python có làm chương trình tự kiểm tra kiểu lúc chạy không?",
+    "learn": {
+      "why": "Type hints và dataclass làm code dễ đọc, giúp IDE/type checker bắt lỗi sớm và giảm code mẫu cho class dữ liệu.",
+      "key_points": [
+        "Type hint gắn vào biến, tham số, return: `def f(x: int) -> str:`; Python không ép kiểu lúc chạy.",
+        "Kiểu phổ biến: `int`, `str`, `list[str]`, `dict[str, int]`, `tuple[int, str]`, `int | None`.",
+        "Kiểm tra tĩnh bằng công cụ như mypy/pyright; chạy test vẫn cần thiết.",
+        "`@dataclass` tự sinh `__init__`, `__repr__`, `__eq__` từ các field có type hint.",
+        "Dùng cú pháp hiện đại `int | None` thay vì `Optional[int]` khi Python đủ mới."
+      ],
+      "self_questions": [
+        "Nếu type hint ghi `int` nhưng truyền chuỗi thì chuyện gì xảy ra lúc chạy?",
+        "Khi nào dataclass phù hợp hơn dict?"
+      ]
+    }
+  },
+  "py-oop": {
+    "probe_question": "Khi nào bạn nên dùng composition thay vì kế thừa?",
+    "learn": {
+      "why": "Class gom dữ liệu và hành vi; composition giúp ghép các phần độc lập, dễ thay thế và ít phụ thuộc chặt.",
+      "key_points": [
+        "Class là khuôn mẫu; object tạo bằng `ClassName(...)`; `__init__` khởi tạo thuộc tính.",
+        "Phương thức là hàm trong class, nhận `self` là object hiện tại.",
+        "Kế thừa (`class B(A)`) tái sử dụng hành vi; ghi đè phương thức và hiểu MRO khi có nhiều lớp cha.",
+        "Composition: object giữ object khác làm thuộc tính (`self.repository = repo`) thay vì kế thừa; thường linh hoạt hơn.",
+        "`__repr__` trả biểu diễn dễ đọc cho debug; dùng `@dataclass` nếu chỉ cần chứa dữ liệu."
+      ],
+      "self_questions": [
+        "Vì sao kế thừa sâu nhiều tầng thường khó bảo trì?",
+        "`__str__` và `__repr__` khác nhau thế nào?"
+      ]
+    }
+  },
+  "py-decorators-generators": {
+    "probe_question": "`yield` khác `return` ở điểm nào?",
+    "learn": {
+      "why": "Generator xử lý dãy dữ liệu tiết kiệm bộ nhớ; decorator bọc hành vi hàm gọn gàng mà không sửa thân hàm.",
+      "key_points": [
+        "Iterator là object có `__iter__` và `__next__`; dùng được trong `for`.",
+        "Hàm có `yield` là generator: trả từng giá trị khi được gọi `next()`, tạm dừng và giữ trạng thái giữa các lần.",
+        "Generator expression `(x * x for x in range(10))` không dựng cả list trong bộ nhớ như list comprehension.",
+        "Decorator nhận hàm, trả hàm mới; dùng `@decorator`; giữ metadata bằng `functools.wraps`.",
+        "Decorator thường dùng cho logging, đo thời gian, kiểm tra quyền, cache."
+      ],
+      "self_questions": [
+        "Vì sao generator tiết kiệm bộ nhớ khi xử lý file lớn?",
+        "Nếu quên `functools.wraps`, tên và docstring của hàm bị bọc sẽ ra sao?"
+      ]
+    }
+  },
+  "py-async": {
+    "probe_question": "Khi nào `async/await` giúp ích rõ nhất so với code đồng bộ?",
+    "learn": {
+      "why": "Lập trình bất đồng bộ giúp chờ I/O (mạng, file, DB) mà không chặn xử lý khác; hiểu event loop để tránh dùng sai.",
+      "key_points": [
+        "Event loop chạy các coroutine và chuyển qua lại khi một coroutine `await` tác vụ I/O.",
+        "Hàm `async def` trả coroutine; chỉ chạy khi được `await` hoặc đưa vào `asyncio.run()`/task.",
+        "`await` chỉ dùng bên trong `async def`; gọi thư viện đồng bộ nặng trong async sẽ chặn cả event loop.",
+        "Chạy song song nhiều tác vụ I/O bằng `asyncio.gather`; tạo task nền bằng `asyncio.create_task`.",
+        "Async hữu ích cho I/O-bound; tác vụ CPU-bound cần multiprocessing hoặc cách khác."
+      ],
+      "self_questions": [
+        "Vì sao gọi `time.sleep(5)` bên trong hàm `async` là lỗi thiết kế?",
+        "Khác nhau giữa coroutine và task trong asyncio?"
+      ]
+    }
+  },
+  "py-testing": {
+    "probe_question": "Một test tốt cần nêu rõ điều gì khi fail?",
+    "learn": {
+      "why": "Test tự động giữ hành vi không bị hỏng khi sửa code và giúp debug nhanh, tự tin refactor.",
+      "key_points": [
+        "Tên file `test_*.py`, tên hàm `test_*`; pytest tự phát hiện và chạy.",
+        "Dùng `assert` với kỳ vọng rõ ràng; mỗi test nên kiểm tra một hành vi và có tên mô tả tình huống.",
+        "Fixture `@pytest.fixture` chuẩn bị dữ liệu/tài nguyên dùng chung và được truyền vào test theo tên tham số.",
+        "`pytest.raises(ValueError)` kiểm tra lỗi; `parametrize` chạy cùng test với nhiều bộ dữ liệu.",
+        "Đọc kết quả fail: dòng assert nào, giá trị thực tế so với kỳ vọng, rồi thu hẹp nguyên nhân."
+      ],
+      "self_questions": [
+        "Vì sao test nên độc lập, không phụ thuộc thứ tự chạy?",
+        "Khi nào nên dùng fixture thay vì lặp code chuẩn bị trong từng test?"
+      ]
+    }
+  },
+  "py-debugging": {
+    "probe_question": "Khi gặp traceback dài, bạn đọc từ đâu trước?",
+    "learn": {
+      "why": "Debug có hệ thống và refactor nhỏ an toàn giúp sửa đúng lỗi nhanh, không tạo thêm lỗi mới.",
+      "key_points": [
+        "Đọc traceback từ dưới lên: dòng lỗi cuối cho biết loại lỗi và thông điệp; lần theo các frame để tìm dòng gây lỗi trong code của bạn.",
+        "Tái hiện lỗi bằng một trường hợp nhỏ, cố định; dùng print tạm hoặc `breakpoint()`/`pdb` để xem giá trị thực tế.",
+        "Đặt giả thuyết, kiểm tra từng bước, thay đổi một chỗ mỗi lần để biết nguyên nhân.",
+        "Trước khi refactor, chạy test hiện có; refactor từng bước nhỏ, giữ hành vi, chạy lại test sau mỗi bước.",
+        "Đặt tên rõ, tách hàm nhỏ khi hàm quá dài hoặc lặp logic."
+      ],
+      "self_questions": [
+        "Làm sao phân biệt dòng traceback trong code mình và dòng trong thư viện?",
+        "Vì sao nên có test trước khi refactor một đoạn code?"
+      ]
+    }
+  }
+}
