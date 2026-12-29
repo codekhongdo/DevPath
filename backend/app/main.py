@@ -4,6 +4,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 
+from app.routers.sessions import router as sessions_router
 from app.routers.units import router as units_router
 
 FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
@@ -26,6 +27,7 @@ def create_app(frontend_dist: Path | None = FRONTEND_DIST) -> FastAPI:
         return {"status": "ok"}
 
     app.include_router(units_router)
+    app.include_router(sessions_router)
 
     # Khi frontend đã build, phục vụ luôn SPA từ cùng tiến trình FastAPI.
     # Route không khớp file tĩnh (vd /roadmap) trả index.html để React Router xử lý.

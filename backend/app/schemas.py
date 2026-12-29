@@ -50,6 +50,23 @@ class UnitDetail(UnitSummary):
     learn: LearnBrief | None = None
 
 
+DraftStage = Literal["probe", "learn", "prove", "commit"]
+
+
+class DraftState(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    stage: DraftStage
+    probe_answer: str
+    learn_note: str
+    probe_done: bool
+    learn_done: bool
+
+
+class SessionDraftResponse(DraftState):
+    updated_at: datetime | None = None
+
+
 class ErrorDetail(BaseModel):
     code: str
     message: str
