@@ -8,8 +8,49 @@ const healthOkResponse = {
   json: async () => ({ status: 'ok' }),
 }
 
+const sessionUnitResponse = {
+  ok: true,
+  json: async () => ({
+    id: 'py-functions',
+    module: 'mod-python',
+    order_hint: 1,
+    title: 'Hàm trong Python',
+    summary: 'Định nghĩa và gọi hàm.',
+    domain: 'python',
+    target_level: 2,
+    prereq_ids: [],
+    status: 'active',
+    current_level: 0,
+    last_observed_at: null,
+    learning_status: 'not_started',
+    prereqs: [],
+    probe: 'Hàm là gì?',
+    learn: { why: 'Vì sao', key_points: ['Ý 1'], self_questions: [] },
+  }),
+}
+
+const sessionDraftResponse = {
+  ok: true,
+  json: async () => ({
+    stage: 'probe',
+    probe_answer: '',
+    learn_note: '',
+    probe_done: false,
+    learn_done: false,
+    updated_at: null,
+  }),
+}
+
 beforeEach(() => {
-  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(healthOkResponse))
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((input: RequestInfo | URL) => {
+      const url = String(input)
+      if (url.startsWith('/api/units/')) return Promise.resolve(sessionUnitResponse)
+      if (url.startsWith('/api/sessions/')) return Promise.resolve(sessionDraftResponse)
+      return Promise.resolve(healthOkResponse)
+    }),
+  )
 })
 
 afterEach(() => {
@@ -29,7 +70,6 @@ const routeCases: Array<{
 }> = [
   { path: '/', heading: 'Today', activeTab: 'Today', badge: 'Sẽ có ở M7', hasHeader: true, marks: 1, doodles: 1 },
   { path: '/onboarding', heading: 'Onboarding', activeTab: null, badge: 'Sẽ có ở M19', hasHeader: false, marks: 0, doodles: 1 },
-  { path: '/session/py-functions', heading: 'Session · py-functions', activeTab: null, badge: 'Sẽ có ở M4–M6', hasHeader: true, marks: 0, doodles: 1 },
   { path: '/roadmap', heading: 'Roadmap', activeTab: 'Roadmap', badge: 'Sẽ có ở M8', hasHeader: true, marks: 0, doodles: 1 },
   { path: '/roadmap/units/u-101', heading: 'Unit u-101', activeTab: 'Roadmap', badge: 'Sẽ có ở M8', hasHeader: true, marks: 0, doodles: 1 },
   { path: '/projects', heading: 'Projects', activeTab: 'Projects', badge: 'Sẽ có ở M27', hasHeader: true, marks: 0, doodles: 1 },
@@ -72,6 +112,17 @@ describe('AppRoutes', () => {
       }
     },
   )
+
+  it('route /session/:unitId tải phiên học thật, không highlight/doodle', async () => {
+    const { container } = renderApp('/session/py-functions')
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Hàm trong Python' })).toBeTruthy()
+    expect(screen.getByRole('navigation', { name: 'Các bước phiên học' })).toBeTruthy()
+    expect(activeTabLabel(container)).toBeNull()
+    expect(container.querySelectorAll('.mark').length).toBe(0)
+    expect(container.querySelectorAll('.doodle').length).toBe(0)
+    expect(container.querySelectorAll('.badge').length).toBe(0)
+  })
 
   it('click qua lại 3 tab và Settings đổi route đúng, pill active đổi theo', async () => {
     const user = userEvent.setup()
