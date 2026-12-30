@@ -53,6 +53,7 @@ backend/
       repo_fetch.py    # clone shallow vào .tmp-repos cho project review
   alembic/             # migrations
   seeds/               # catalog unit seed + project seed (JSON)
+                       # + session_content.json: nội dung tĩnh Probe/Learn (M4, read-only; M9 thay bằng material_packs)
   data/                # devpath.db (gitignored)
   tests/
   pyproject.toml
@@ -98,7 +99,7 @@ docs/  docs/spec/        # spec chi tiết theo milestone (Mx.md), duyệt trư�
 | `material_packs` | id, unit_id FK, source_type (`doc`/`video`/`article`/`ai_taught`), source_url, source_title, source_lang, section, timestamps, why, brief_json (key_points, self_questions, glossary), url_checked_at, url_alive, status (`draft`/`verified`/`fallback`), created_at | cache gói học theo unit |
 | `unit_evidence` | id, unit_id FK, level 1–3, observed_at, source (`diagnostic`/`prove`/`project_interview`), attempt_id, interview_id, rationale, criteria_json | append-only |
 | `attempts` | id, unit_id FK, kind (`diagnostic`/`prove`/`warmup`/`detour_micro`), attempt_no, status (`in_progress`/`graded`/`abandoned`), tasks_json, answers_json, result_json, created_at, graded_at | một lượt làm bài |
-| `session_drafts` | unit_id PK, state_json, updated_at | bản nháp phiên học; không mất khi đóng |
+| `session_drafts` | unit_id PK, state_json, updated_at | bản nháp phiên học; không mất khi đóng. `state_json` (schema cố định M4): `{stage: probe\|learn\|prove\|commit, probe_answer, learn_note, probe_done, learn_done}` — PUT gửi toàn bộ state, last-write-wins; GET chưa có nháp trả mặc định + `updated_at: null`, không tạo dòng |
 | `debts` | id, unit_id nullable, title, note, origin, status (`open`/`resolved`/`dismissed`), created_at, resolved_at | nợ kiến thức, không chặn |
 | `detours` | id, unit_id (unit đang học), prereq_unit_id nullable, reason, depth_tier=1, micro_used, limit_override_by_user, status (`open`/`passed`/`abandoned`), created_at, closed_at | học bù có trần |
 | `roadmap_snapshots` | id, trigger (`onboarding`/`module_end`/`evidence_change`/`manual`), window_json (unit id có thứ tự + lý do), backlog_json, diff_json (added/removed/moved/reasons), created_at, acknowledged_at | snapshot mới nhất là roadmap hiện tại |
@@ -160,6 +161,7 @@ Thứ tự ưu tiên cố định, không AI tự chọn:
 - `session_drafts` lưu tiến độ: stage, câu trả lời Probe, ghi chú Learn, bài làm dở; mở lại làm tiếp.
 - Probe: 1 câu kích hoạt, không tính evidence.
 - Learn: hiện `material_packs` verified/fallback + ô ghi chú + panel "Hỏi AI"; nút "Đã học xong" (không theo dõi thời gian).
+- M4 (tạm thời, tới khi M9 có `material_packs`): Probe/Learn lấy nội dung tĩnh từ `backend/seeds/session_content.json` qua `probe` + `learn` trong `GET /api/units/{unit_id}`; Prove/Commit chỉ là placeholder.
 - Prove: `POST prove/start` sinh task (kiểm tra trần thử & buộc đổi cách nếu `attempt_no ≥ 3`); `POST prove/submit` chấm, trả kết quả từng tiêu chí + căn cứ, `level_awarded`, gợi ý blocker; trả lời thiếu → chỉ rõ ý thiếu.
 - Commit: ghi `unit_evidence` (nếu đủ điều kiện), ghi nợ mới (nếu có), đóng nháp; chuyển việc kế tiếp.
 
@@ -212,7 +214,7 @@ Thứ tự ưu tiên cố định, không AI tự chọn:
 | GitHub | `GET /github/status` (chỉ có/thiếu token), `GET /github/repos`, `PUT /settings/github-repos`, `POST /github/scan` |
 | Chẩn đoán | `POST /diagnostics/start`, `POST /diagnostics/{attempt_id}/submit`, `POST /diagnostics/finish`, `GET /diagnostics/latest` |
 | Today | `GET /today` |
-| Unit / Session | `GET /units` (lọc `?module=`), `GET /units/{unit_id}` (kèm `prereqs`); cả hai trả thêm 3 trường read-only suy diễn `current_level`, `last_observed_at`, `learning_status` (6 giá trị: `placed_out`/`evidenced`/`in_progress`/`debt`/`proposed`/`not_started`; không có endpoint ghi evidence ở M2), `GET/PUT /sessions/{unit_id}/draft`, `POST /sessions/{unit_id}/probe`, `POST /sessions/{unit_id}/learn`, `POST /units/{unit_id}/material/regenerate`, `POST /sessions/{unit_id}/prove/start`, `POST /sessions/{unit_id}/prove/submit`, `POST /sessions/{unit_id}/commit` |
+| Unit / Session | `GET /units` (lọc `?module=`, giữ gọn không kèm nội dung Session), `GET /units/{unit_id}` (kèm `prereqs` + M4 additive `probe`, `learn` tĩnh); cả hai trả thêm 3 trường read-only suy diễn `current_level`, `last_observed_at`, `learning_status` (6 giá trị: `placed_out`/`evidenced`/`in_progress`/`debt`/`proposed`/`not_started`; không có endpoint ghi evidence ở M2), `GET/PUT /sessions/{unit_id}/draft` (M4: state 5 field strict, 422 `invalid_draft`, 404 `unit_not_found`), `POST /sessions/{unit_id}/probe`, `POST /sessions/{unit_id}/learn`, `POST /units/{unit_id}/material/regenerate`, `POST /sessions/{unit_id}/prove/start`, `POST /sessions/{unit_id}/prove/submit`, `POST /sessions/{unit_id}/commit` |
 | Chat | `POST /chat` (SSE) |
 | Warm-up | `POST /warmups/{unit_id}/answer` |
 | Nợ / detour | `GET/POST /debts`, `PATCH /debts/{id}`, `POST /detours`, `POST /detours/{id}/submit` |
@@ -229,7 +231,7 @@ Quy ước: lỗi trả `{error: {code, message, detail?}}` kèm HTTP status ph�
 - Layout: 3 tab `Today · Roadmap · Projects` + Settings ở góc; một cột nội dung thoải mái; desktop (tối ưu ≥ 1024px, không làm layout mobile riêng).
 - Ngôn ngữ UI tiếng Việt, giữ thuật ngữ kỹ thuật tiếng Anh; tối giản kiểu tài liệu + thẻ, chữ là chính.
 - Trạng thái bắt buộc cho mọi màn gọi AI: loading có mô tả bước, rỗng, lỗi + thử lại; không mất nháp.
-- Session một trang, thanh tiến độ 4 bước; editor code + ô text; kết quả chấm hiện từng tiêu chí + căn cứ.
+- Session một trang, thanh tiến độ 4 bước; editor code + ô text; kết quả chấm hiện từng tiêu chí + căn cứ. M4: một cột chữ ≤ 720px, không doodle/highlight, autosave nháp debounce 500ms + blur + chuyển bước, trạng thái "Đang lưu…/Đã lưu/lỗi + Thử lại", giữ dữ liệu khi F5/đóng-mở lại.
 
 ## 10. Bảo mật & riêng tư
 
