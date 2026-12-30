@@ -50,11 +50,15 @@ export function SessionPage() {
     queryKey: ['unit', unitId],
     queryFn: ({ signal }) => fetchUnit(unitId, signal),
     retry: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   })
   const draftQuery = useQuery({
     queryKey: ['session-draft', unitId],
     queryFn: ({ signal }) => fetchDraft(unitId, signal),
     retry: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   })
 
   function handleRetry() {
@@ -68,7 +72,10 @@ export function SessionPage() {
     return <LoadingState message="Đang tải phiên học…" />
   }
 
-  if (unitQuery.isError && isUnitNotFound(unitQuery.error)) {
+  if (
+    (unitQuery.isError && isUnitNotFound(unitQuery.error)) ||
+    (draftQuery.isError && isUnitNotFound(draftQuery.error))
+  ) {
     return (
       <div className="session-column">
         <PageHeader
@@ -87,7 +94,10 @@ export function SessionPage() {
     )
   }
 
-  if (unitQuery.isError || draftQuery.isError) {
+  if (
+    (unitQuery.isError && !unitQuery.data) ||
+    (draftQuery.isError && !draftQuery.data)
+  ) {
     return (
       <ErrorState
         title="Không tải được phiên học"

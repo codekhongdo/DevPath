@@ -2,7 +2,7 @@
 
 Web app cá nhân dùng AI để quản lý và cá nhân hóa hành trình học **Fullstack Developer**: biết mình thực sự đang ở đâu, hôm nay nên học gì, kiểm tra bằng bài tập nhẹ và project thật có vấn đáp — đo tiến bộ bằng bằng chứng, không bằng thời gian.
 
-> **Trạng thái:** M0 — Nền móng & scaffold repo ✅ đã nghiệm thu. M1 — Catalog unit & seed ✅ đã nghiệm thu (bảng `units` + migration, seed 15 unit Python, API `/api/units` + `/api/units/{id}`). M2 — Bằng chứng & trạng thái unit ✅ đã nghiệm thu (4 bảng `attempts`, `unit_evidence`, `session_drafts`, `debts` + migration, service ghi bằng chứng append-only và suy diễn trạng thái unit; API đọc unit trả thêm `current_level`, `last_observed_at`, `learning_status`). M3 — UI shell desktop ✅ đã nghiệm thu (token CSS theo `design.md` + font Inter tự host, header pill 3 tab + Settings, router 8 route với trang rỗng/404, bộ component `Card`/`Button`/`EmptyState`/`LoadingState`/`ErrorState`, highlight bút dạ ở Today, Settings một card với phần "Kết nối backend" + chấm `--ok`, test frontend Vitest + Testing Library).
+> **Trạng thái:** M0 — Nền móng & scaffold repo ✅ đã nghiệm thu. M1 — Catalog unit & seed ✅ đã nghiệm thu (bảng `units` + migration, seed 15 unit Python, API `/api/units` + `/api/units/{id}`). M2 — Bằng chứng & trạng thái unit ✅ đã nghiệm thu (4 bảng `attempts`, `unit_evidence`, `session_drafts`, `debts` + migration, service ghi bằng chứng append-only và suy diễn trạng thái unit; API đọc unit trả thêm `current_level`, `last_observed_at`, `learning_status`). M3 — UI shell desktop ✅ đã nghiệm thu (token CSS theo `design.md` + font Inter tự host, header pill 3 tab + Settings, router 8 route với trang rỗng/404, bộ component `Card`/`Button`/`EmptyState`/`LoadingState`/`ErrorState`, highlight bút dạ ở Today, Settings một card với phần "Kết nối backend" + chấm `--ok`, test frontend Vitest + Testing Library). M4 — Session khung + Probe + Learn tĩnh + lưu nháp ✅ đã nghiệm thu (nội dung tĩnh `probe`/`learn` cho 15 unit seed trả kèm `GET /api/units/{id}`, API `GET/PUT /api/sessions/{unit_id}/draft` validate chặt, UI Session một cột ≤720px với stepper 4 bước `Probe · Learn · Prove · Commit`, Probe + Learn + ghi chú, autosave nháp 500ms/blur/chuyển bước, khôi phục khi F5; Prove/Commit là placeholder chờ M5/M6).
 > Tiến độ sống luôn nằm ở [`docs/current-state.md`](docs/current-state.md).
 
 ## Đích & phạm vi MVP
@@ -42,7 +42,7 @@ Hai thứ **không bao giờ** nằm trong repo hay database: `.env` và mọi t
 
 ## Chạy local
 
-Yêu cầu: Python ≥ 3.12, Node.js + npm. Không cần `.env` hay secret để chạy local (M0–M3).
+Yêu cầu: Python ≥ 3.12, Node.js + npm. Không cần `.env` hay secret để chạy local (M0–M4).
 
 ### 1. Cài dependency backend (một lần)
 
@@ -65,7 +65,7 @@ uvicorn app.main:app --reload --port 8000
 
 Backend bind `127.0.0.1:8000`; kiểm tra `http://127.0.0.1:8000/api/health` → `{"status":"ok"}`. DB local nằm ở `backend/data/devpath.db` (đã gitignore).
 
-**Seed catalog unit (M1):** lệnh `python -m app.services.seed` (chạy trong `backend/`) nạp 15 unit module `python-foundations` từ `backend/seeds/catalog_units.json`. Chạy lại an toàn: thêm unit mới, cập nhật unit `origin=seed` theo `id`, không xoá unit khác; lỗi dữ liệu → rollback toàn bộ. Không tự seed khi khởi động app.
+**Seed catalog unit (M1 + M4):** lệnh `python -m app.services.seed` (chạy trong `backend/`) nạp 15 unit module `python-foundations` từ `backend/seeds/catalog_units.json`; nội dung tĩnh Probe + Learn của từng unit nằm trong `backend/seeds/session_content.json` (backend validate cấu trúc khi đọc). Chạy lại an toàn: thêm unit mới, cập nhật unit `origin=seed` theo `id`, không xoá unit khác; lỗi dữ liệu → rollback toàn bộ. Không tự seed khi khởi động app.
 
 **Ví dụ kiểm tra API:**
 
@@ -73,11 +73,20 @@ Backend bind `127.0.0.1:8000`; kiểm tra `http://127.0.0.1:8000/api/health` →
 # Danh sách unit (có thể lọc ?module=python-foundations)
 Invoke-RestMethod http://127.0.0.1:8000/api/units | ConvertTo-Json -Depth 5
 
-# Chi tiết unit + prereqs + trạng thái suy diễn (current_level, last_observed_at, learning_status)
+# Chi tiết unit + prereqs + trạng thái suy diễn (current_level, last_observed_at, learning_status) + probe/learn
 Invoke-RestMethod http://127.0.0.1:8000/api/units/py-functions | ConvertTo-Json -Depth 5
 
 # Unit không tồn tại → HTTP 404, body {"error":{"code":"unit_not_found","message":"..."}}
 Invoke-RestMethod http://127.0.0.1:8000/api/units/khong-co
+
+# Nháp Session: GET mặc định không tạo dòng; PUT lưu toàn bộ state 5 field (last-write-wins)
+Invoke-RestMethod http://127.0.0.1:8000/api/sessions/py-setup/draft | ConvertTo-Json -Depth 5
+$body = @{
+  stage = "probe"; probe_answer = "venv tách môi trường"; learn_note = ""
+  probe_done = $false; learn_done = $false
+} | ConvertTo-Json
+Invoke-RestMethod -Method Put -Uri http://127.0.0.1:8000/api/sessions/py-setup/draft `
+  -ContentType "application/json" -Body $body | ConvertTo-Json -Depth 5
 ```
 
 ### 3. Chạy frontend ở chế độ dev
@@ -105,7 +114,7 @@ uvicorn app.main:app --port 8000
 
 Mở `http://127.0.0.1:8000`: FastAPI phục vụ cả app đã build (`frontend/dist`) lẫn API. Các route client như `/roadmap`, `/settings`, `/session/py-functions` được fallback về `index.html`; `/api/*` không khớp vẫn trả 404 JSON.
 
-### 5. Kiểm tra frontend (M3)
+### 5. Kiểm tra frontend (M3–M4)
 
 ```powershell
 cd frontend
@@ -114,4 +123,13 @@ npm run lint    # oxlint
 npm run build   # tsc -b + vite build
 ```
 
+Backend test:
+
+```powershell
+cd backend
+..\.venv\Scripts\python.exe -m pytest -q
+```
+
 **UI shell desktop (M3):** giao diện theo [`docs/ui_design/design.md`](docs/ui_design/design.md) — nền sáng, header trắng nổi dạng pill với 3 tab `Today · Roadmap · Projects` + `Settings` (tab đang mở là pill xanh `--blue` chữ trắng, `aria-current="page"`), 8 route (`/`, `/onboarding`, `/session/:unitId`, `/roadmap`, `/roadmap/units/:unitId`, `/projects`, `/projects/:projectId`, `/settings`) + trang 404, font Inter Variable tự host (không gọi CDN), highlight bút dạ chỉ ở tiêu đề Today, doodle chỉ ở trang rỗng/404. Trang Settings là một card 2 phần, phần "Kết nối backend" gọi `GET /api/health` với đủ trạng thái đang kiểm tra / lỗi + "Thử lại" / "Backend OK" (chấm `--ok`). Xem ở cửa sổ rộng ≥ 1024px (khuyến nghị 1280×800).
+
+**Session học (M4):** mở `http://127.0.0.1:8000/session/py-setup` (hoặc unit seed khác như `/session/py-functions`) ở cửa sổ 1280×800. Màn Session một cột ≤ 720px, không doodle/highlight, có stepper `Probe · Learn · Prove · Commit`; nhập câu trả lời Probe → chờ "Đã lưu" (hoặc rời ô) → F5 vẫn còn nguyên câu trả lời và đúng bước; sang Learn xem `why`/`key_points`/`self_questions`, nhập ghi chú → F5 vẫn còn; bấm "Đã học xong" → Prove placeholder "Sẽ có ở M5/M6"; quay lại Learn/Probe vẫn giữ dữ liệu. Unit lạ `/session/khong-co` báo "Không tìm thấy unit" + nút về Today. Prove/Commit chưa chấm điểm, chưa ghi evidence/attempt (để M5/M6).

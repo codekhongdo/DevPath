@@ -34,7 +34,7 @@ File này giữ **milestone tổng** theo từng chặng nhỏ (M0–M36). Việ
 - **Kết quả chính:** layout 3 tab Today · Roadmap · Projects + Settings; router các route chính với trang rỗng; style Tailwind desktop (tối ưu ≥ 1024px, không layout mobile riêng); trạng thái loading/rỗng/lỗi mẫu.
 - **Hoàn tất khi:** điều hướng được giữa các tab; không layout mobile riêng; build không lỗi.
 
-### [ ] M4 — Session khung + Probe + Learn tĩnh + lưu nháp
+### [x] M4 — Session khung + Probe + Learn tĩnh + lưu nháp
 
 - **Mục tiêu:** vào được một phiên học và không mất bài đang làm dở.
 - **Kết quả chính:** route `/session/:unitId`; stepper 4 bước; API + model nháp (`GET/PUT /sessions/{unit_id}/draft`); Probe 1 câu kích hoạt (không tính evidence); Learn hiển thị nội dung tĩnh từ seed + ô ghi chú + nút "Đã học xong".

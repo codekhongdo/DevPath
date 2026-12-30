@@ -65,6 +65,7 @@ function setupApi(unitId: string, options: ApiOptions = {}) {
     updated_at: options.draft?.updated_at ?? null,
   }
   let unitCalls = 0
+  let draftCalls = 0
   let putCalls = 0
 
   const fetchMock = vi.fn(
@@ -91,6 +92,7 @@ function setupApi(unitId: string, options: ApiOptions = {}) {
           stored = { ...body, updated_at: `2026-12-29T10:00:0${putCalls}` }
           return okResponse(stored)
         }
+        draftCalls += 1
         if (options.missingUnit) {
           return errorResponse(404, 'unit_not_found', `Không tìm thấy unit '${unitId}'.`)
         }
@@ -107,6 +109,8 @@ function setupApi(unitId: string, options: ApiOptions = {}) {
     puts,
     putInits,
     getStored: () => stored,
+    getUnitCalls: () => unitCalls,
+    getDraftCalls: () => draftCalls,
   }
 }
 
@@ -171,6 +175,28 @@ describe('SessionPage', () => {
 
     expect(container.querySelectorAll('.doodle').length).toBe(0)
     expect(container.querySelectorAll('.mark').length).toBe(0)
+  })
+
+  it('window focus không refetch và không làm mất chữ đang gõ', async () => {
+    const user = userEvent.setup()
+    const api = setupApi('py-setup')
+    renderApp('/session/py-setup')
+
+    await screen.findByRole('heading', { level: 1, name: UNIT.title })
+    const textarea = screen.getByLabelText('Câu trả lời của bạn')
+    await user.type(textarea, 'đang gõ dở')
+    const beforeUnitCalls = api.getUnitCalls()
+    const beforeDraftCalls = api.getDraftCalls()
+
+    await act(async () => {
+      window.dispatchEvent(new Event('focus'))
+      document.dispatchEvent(new Event('visibilitychange'))
+      await new Promise((resolve) => window.setTimeout(resolve, 50))
+    })
+
+    expect(api.getUnitCalls()).toBe(beforeUnitCalls)
+    expect(api.getDraftCalls()).toBe(beforeDraftCalls)
+    expect((textarea as HTMLTextAreaElement).value).toBe('đang gõ dở')
   })
 
   it('unit không tồn tại hiện thông báo rõ + nút Về Today, không doodle', async () => {
