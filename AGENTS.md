@@ -33,7 +33,7 @@ Bạn làm việc trong repo **DevPath**: web app cá nhân giúp người dùng
    - Logic quan trọng phải có test lâu dài trong repo (agent chính viết); test của tester chỉ để kiểm chứng rồi xoá.
    - Quyết định thiết kế/kiến trúc mới hoặc thay đổi thiết kế đã chốt → **hỏi người dùng trước** (phương án + đề xuất + lý do), chờ duyệt rồi mới ghi `docs/system-design.md`.
 4. **Chờ duyệt tick:** xong ở trên → ghi `⏳ chờ duyệt` cạnh checkbox đó trong `docs/spec/Mx.md`, cập nhật `docs/current-state.md`, **báo cáo cho người dùng** rồi **dừng**. Không tự tick `[x]`, không làm tick kế tiếp.
-   - Báo cáo mỗi tick phải nêu rõ: **đã làm gì; tác dụng/chức năng để làm gì với người dùng (vì sao cần); cách bạn tự kiểm tra/thử; file đã thay đổi; kết quả tester/reviewer; câu hỏi cần người dùng duyệt (nếu có).**
+   - Báo cáo mỗi tick phải nêu rõ: **đã làm gì; tác dụng/chức năng để làm gì với người dùng (vì sao cần); cách bạn tự kiểm tra/thử; file đã thay đổi; kết quả tester/reviewer; cấu hình/cài đặt người dùng cần tự làm (nếu có, theo mẫu `⚠️ CẦN BẠN HỖ TRỢ`); câu hỏi cần người dùng duyệt (nếu có).**
 5. **Người dùng duyệt tick:** sau khi người dùng xác nhận → tick `[x]` checkbox đó trong `docs/spec/Mx.md` (checkbox cha `[x]` khi mọi con `[x]`), cập nhật `current-state.md`, rồi mới làm tick kế tiếp.
 6. **Nghiệm thu milestone:** xong các tick → báo cáo luồng end-to-end: đi từ đâu → làm gì → ra đâu; đã chạy được gì; cách người dùng tự chạy/kiểm tra; phần chưa làm; file đã thay đổi; kết quả tester/reviewer; câu hỏi còn mở (nếu có) → người dùng nghiệm thu → tick `[x]` milestone trong `docs/plan.md`, cập nhật `current-state.md`, chuyển milestone kế (quay lại bước 1).
 
@@ -53,8 +53,20 @@ Bạn làm việc trong repo **DevPath**: web app cá nhân giúp người dùng
 - **Cấu hình quan trọng:** nêu rõ file/biến, phương án + đề xuất + lý do, hướng dẫn từng bước để người dùng tự sửa nếu cần; chờ người dùng xác nhận rồi mới áp dụng.
 - **Thiết kế trực quan/ngoại hình:** làm theo `docs/ui_design/design.md` (đã chốt); riêng logo, favicon, icon, ảnh, minh hoạ mới, asset mặc định của scaffold hoặc thay đổi bảng màu/font/bố cục ngoài `design.md` → hỏi người dùng (phương án/đề xuất) hoặc nhờ người dùng cung cấp/chỉ định; **không tự tạo, tự chọn hay tự giữ asset mặc định** khi chưa được duyệt. Nếu cần một asset tạm để chạy thử, phải nói rõ là tạm và xin xác nhận.
 - **Việc cần người dùng đích thân ra tay** (cài đặt, tài khoản, lấy khoá/bí mật, cung cấp design reference, xác nhận giao diện trực quan, chạy thử thiết bị): không tự làm thay hay tự đoán; dùng mẫu `⚠️ CẦN BẠN HỖ TRỢ` ghi rõ: việc cần làm, vì sao, cách làm từng bước, đặt vào đâu, xong báo gì.
+
 - Xoá file lớn, refactor lan rộng, thao tác khó đảo ngược.
 - Việc cần bí mật, tài khoản, hoặc quyết định thẩm mỹ/design reference.
+
+## Cấu hình & cài đặt cần bạn đích thân làm
+
+- Bất cứ khi nào một tick/milestone cần **biến `.env`, khoá API, tài khoản, cài phần mềm/dependency, chạy lệnh trên máy bạn hoặc cấp design reference** mà agent không tự làm được → **phải chủ động nói rõ ngay trong báo cáo tick** (và ghi lại ở phần "Cách người dùng kiểm tra" của spec), không được im lặng/để người dùng tự phát hiện. Gặp bước nào cần cấu hình thì báo đúng bước đó, không đợi tới cuối milestone.
+- Dùng mẫu `⚠️ CẦN BẠN HỖ TRỢ`, viết ngắn gọn, dễ hiểu, đủ 4 ý:
+  1. **Việc cần làm** (vd thêm biến `LLM_API_KEY` vào `.env`).
+  2. **Vì sao cần** (tính năng nào dùng, thiếu thì sao).
+  3. **Cách làm từng bước** (mở file nào, thêm dòng gì dạng mẫu **không có giá trị thật**, lệnh cài nếu có).
+  4. **Đặt vào đâu & xong báo gì** (vd `.env` ở thư mục gốc repo, không dán giá trị vào chat, không commit; xong báo "đã thêm" để agent kiểm tra tiếp).
+- Không bao giờ đọc/in/log/commit `.env` hay giá trị secret; chỉ dùng `.env.example` làm mẫu; không bảo người dùng dán secret vào chat.
+- Trước khi báo xong tick, rà lại: tick/milestone này có cần biến `.env`, khoá, cài đặt hay thao tác nào của người dùng không? Nếu có → ghi rõ trong báo cáo tick + hướng dẫn kiểm tra.
 
 Tự quyết (không cần hỏi): tổ chức file, tên biến/hàm, helper, cấu trúc test, chi tiết triển khai nhỏ trong phạm vi spec đã duyệt — **trừ** cấu hình quan trọng và thiết kế trực quan/ngoại hình nêu trên.
 
