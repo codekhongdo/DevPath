@@ -75,3 +75,55 @@ class ErrorDetail(BaseModel):
 
 class ErrorResponse(BaseModel):
     error: ErrorDetail
+
+
+TaskKind = Literal["explain", "read_code", "write_snippet"]
+
+
+class ProveCriterion(BaseModel):
+    id: str
+    level: int
+    statement: str
+
+
+class ProveTask(BaseModel):
+    id: str
+    kind: TaskKind
+    prompt: str
+    criteria: list[ProveCriterion]
+
+
+class ProveAnswersRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    answers: dict[str, str]
+
+
+class ProveSubmitRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    attempt_id: int
+    answers: dict[str, str]
+
+
+class ProveAttempt(BaseModel):
+    id: int
+    attempt_no: int
+    status: str
+    tasks: list[ProveTask]
+    answers: dict[str, str]
+    result: dict[str, Any] | None
+    created_at: datetime
+    graded_at: datetime | None
+
+
+class ProveCurrentResponse(BaseModel):
+    attempt: ProveAttempt | None
+
+
+class ProveAttemptResponse(BaseModel):
+    attempt: ProveAttempt
+
+
+class ProveSavedResponse(BaseModel):
+    saved: bool
