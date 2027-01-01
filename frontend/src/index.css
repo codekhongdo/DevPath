@@ -532,6 +532,7 @@ button {
 .session-list {
   margin: var(--s-2) 0 0;
   padding-left: var(--s-5);
+  list-style: disc;
 }
 
 .session-list li + li {
@@ -558,6 +559,155 @@ button {
 .session-save-error {
   color: var(--danger);
   font-weight: 500;
+}
+
+.prove-state {
+  margin-top: var(--s-4);
+}
+
+.prove-tasks {
+  margin-top: var(--s-4);
+}
+
+.prove-task {
+  padding: var(--s-4);
+  border-radius: var(--r-md);
+  background: var(--surface-muted);
+}
+
+.prove-task + .prove-task {
+  margin-top: var(--s-4);
+}
+
+.prove-task-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.prove-task-head .session-subtitle {
+  margin-top: 0;
+}
+
+.prove-prompt {
+  margin-top: var(--s-3);
+  font-weight: 500;
+}
+
+.prove-criteria {
+  margin-top: var(--s-3);
+}
+
+.prove-criteria-title {
+  color: var(--ink-muted);
+  font-size: var(--fs-small);
+  font-weight: 500;
+}
+
+.prove-criteria .session-list {
+  margin-top: var(--s-1);
+  font-size: var(--fs-small);
+}
+
+.prove-level {
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+.prove-task .session-field {
+  margin-top: var(--s-4);
+}
+
+.prove-m5-note {
+  margin-top: var(--s-3);
+  color: var(--ink-muted);
+  font-size: var(--fs-small);
+  font-weight: 500;
+}
+
+.prove-result-meta {
+  margin-top: var(--s-4);
+  font-size: var(--fs-body);
+  font-weight: 600;
+}
+
+.prove-warning {
+  margin-top: var(--s-2);
+  color: var(--danger);
+  font-size: var(--fs-small);
+  font-weight: 500;
+}
+
+.prove-section-title {
+  margin-top: var(--s-5);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  letter-spacing: normal;
+}
+
+.prove-criteria-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prove-criterion {
+  padding: var(--s-4);
+  border-radius: var(--r-md);
+  background: var(--surface-muted);
+}
+
+.prove-criterion-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.prove-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--s-1) var(--s-3);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  font-size: var(--fs-small);
+  font-weight: 500;
+}
+
+.prove-pill-ok {
+  color: var(--ok);
+}
+
+.prove-pill-fail {
+  color: var(--danger);
+}
+
+.prove-criterion-statement {
+  margin-top: var(--s-2);
+  font-weight: 500;
+}
+
+.prove-quote {
+  margin-top: var(--s-2);
+  padding-left: var(--s-3);
+  border-left: 2px solid color-mix(in srgb, var(--ink-muted) 40%, transparent);
+  font-size: var(--fs-small);
+}
+
+.prove-criterion-note {
+  margin-top: var(--s-1);
+  color: var(--ink-muted);
+  font-size: var(--fs-small);
+}
+
+.prove-blocker-note {
+  margin-top: var(--s-2);
+  color: var(--ink-muted);
+  font-size: var(--fs-small);
 }
 
 @media (prefers-reduced-motion: reduce) {

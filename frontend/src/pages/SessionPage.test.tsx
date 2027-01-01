@@ -16,6 +16,7 @@ const UNIT: UnitDetail = {
   id: 'py-setup',
   title: 'Thiết lập môi trường Python',
   summary: 'venv, pip và requirements.txt.',
+  target_level: 3,
   probe: 'Nếu hai project cần hai phiên bản thư viện khác nhau, bạn tách môi trường bằng cách nào?',
   learn: {
     why: 'Mỗi project cần môi trường chạy riêng để không xung đột thư viện.',
@@ -97,6 +98,10 @@ function setupApi(unitId: string, options: ApiOptions = {}) {
           return errorResponse(404, 'unit_not_found', `Không tìm thấy unit '${unitId}'.`)
         }
         return okResponse(stored)
+      }
+
+      if (url === `/api/sessions/${unitId}/prove` && method === 'GET') {
+        return okResponse({ attempt: null })
       }
 
       return okResponse({ status: 'ok' })
@@ -285,7 +290,7 @@ describe('SessionPage', () => {
     expect(container.querySelectorAll('.mark').length).toBe(0)
   })
 
-  it('Learn: ghi chú lưu nháp, Đã học xong sang Prove placeholder, quay lại vẫn giữ dữ liệu', async () => {
+  it('Learn: ghi chú lưu nháp, Đã học xong sang Prove, quay lại vẫn giữ dữ liệu', async () => {
     const user = userEvent.setup()
     const api = setupApi('py-setup', {
       draft: {
@@ -314,7 +319,7 @@ describe('SessionPage', () => {
 
     await user.click(screen.getByRole('button', { name: 'Đã học xong' }))
     expect(await screen.findByRole('heading', { level: 2, name: 'Prove' })).toBeTruthy()
-    expect(screen.getByText('Sẽ có ở M5/M6')).toBeTruthy()
+    expect(await screen.findByRole('button', { name: 'Bắt đầu Prove' })).toBeTruthy()
     await waitFor(() => expect(api.puts.length).toBe(2))
     expect(api.puts[1]).toEqual({
       stage: 'prove',
@@ -367,7 +372,7 @@ describe('SessionPage', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Probe' })).toBeTruthy()
   })
 
-  it('resume từ nháp đã có vào đúng bước Prove placeholder và giữ dữ liệu', async () => {
+  it('resume từ nháp đã có vào đúng bước Prove và giữ dữ liệu', async () => {
     setupApi('py-setup', {
       draft: {
         stage: 'prove',
@@ -381,7 +386,7 @@ describe('SessionPage', () => {
     renderApp('/session/py-setup')
 
     expect(await screen.findByRole('heading', { level: 2, name: 'Prove' })).toBeTruthy()
-    expect(screen.getByText('Sẽ có ở M5/M6')).toBeTruthy()
+    expect(await screen.findByRole('button', { name: 'Bắt đầu Prove' })).toBeTruthy()
     expect(stepperButton(/^Prove/).getAttribute('aria-current')).toBe('step')
     expect((stepperButton(/^Commit/) as HTMLButtonElement).disabled).toBe(true)
 

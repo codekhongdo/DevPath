@@ -6,6 +6,7 @@ import { Card } from '../components/Card'
 import { ErrorState } from '../components/ErrorState'
 import { LoadingState } from '../components/LoadingState'
 import { PageHeader } from '../components/PageHeader'
+import { ProveStep } from '../features/session/ProveStep'
 import {
   ApiError,
   fetchDraft,
@@ -349,16 +350,7 @@ function SessionWorkspace({ unitId, unit, initialDraft }: SessionWorkspaceProps)
         ) : null}
 
         {draft.stage === 'prove' ? (
-          <section aria-labelledby="session-step-title">
-            <h2 id="session-step-title" className="card-title">
-              Prove
-            </h2>
-            <p className="session-hint">
-              Bước Prove sẽ là bài kiểm tra ngắn có tiêu chí và căn cứ. Chưa mở trong phiên bản
-              này.
-            </p>
-            <span className="badge">Sẽ có ở M5/M6</span>
-          </section>
+          <ProveStep unitId={unit.id} targetLevel={unit.target_level} />
         ) : null}
 
         {draft.stage === 'commit' ? (
@@ -374,6 +366,7 @@ function SessionWorkspace({ unitId, unit, initialDraft }: SessionWorkspaceProps)
           </section>
         ) : null}
 
+        {draft.stage !== 'prove' || status === 'error' ? (
         <div className="session-save">
           {status === 'saving' ? (
             <p className="session-save-text" role="status">
@@ -396,6 +389,7 @@ function SessionWorkspace({ unitId, unit, initialDraft }: SessionWorkspaceProps)
             </>
           ) : null}
         </div>
+        ) : null}
       </Card>
     </div>
   )
