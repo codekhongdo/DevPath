@@ -40,7 +40,7 @@ File này giữ **milestone tổng** theo từng chặng nhỏ (M0–M36). Việ
 - **Kết quả chính:** route `/session/:unitId`; stepper 4 bước; API + model nháp (`GET/PUT /sessions/{unit_id}/draft`); Probe 1 câu kích hoạt (không tính evidence); Learn hiển thị nội dung tĩnh từ seed + ô ghi chú + nút "Đã học xong".
 - **Hoàn tất khi:** đóng/mở lại phiên làm tiếp đúng bước; không mất câu trả lời dở.
 
-### [ ] M5 — AI client + Prove text sinh đề & chấm rubric
+### [x] M5 — AI client + Prove text sinh đề & chấm rubric
 
 - **Mục tiêu:** AI chấm bài Prove theo tiêu chí có căn cứ, không "đạt/trượt" chung.
 - **Kết quả chính:** config đọc `.env` + AI client `complete_json` (retry 1 lần, lỗi cấu hình rõ ràng); pipeline `prove_tasks` (1–3 task text theo unit/target_level) + `grading` (từng tiêu chí `{met, evidence_quote, note}`, `level_awarded`, `missing_points`, `suggested_blocker_unit_ids`); server kiểm tra trích dẫn có thật trong bài làm; API `prove/start`, `prove/submit`; UI Prove nhập text + hiển thị từng tiêu chí, căn cứ, ý thiếu.

@@ -278,7 +278,11 @@ def start_prove(
         raced = _find_in_progress(db, unit_id)
         if raced is not None:
             return ProveAttemptResponse(attempt=_to_attempt(raced))
-        raise
+        return _error(
+            500,
+            "internal_error",
+            "Không lưu được attempt Prove do trùng dữ liệu.",
+        )
     db.refresh(attempt)
     return ProveAttemptResponse(attempt=_to_attempt(attempt))
 
@@ -294,12 +298,26 @@ def start_prove(
 )
 async def save_prove_answers(
     unit_id: str,
-    attempt_id: int,
+    attempt_id: str,
     request: Request,
     db: Session = Depends(get_db),
 ) -> ProveSavedResponse | JSONResponse:
     if db.get(Unit, unit_id) is None:
         return _error(404, "unit_not_found", f"Không tìm thấy unit '{unit_id}'.")
+    try:
+        attempt_id_int = int(attempt_id)
+    except ValueError:
+        return _error(
+            404,
+            "attempt_not_found",
+            f"Không tìm thấy attempt Prove '{attempt_id}' của unit này.",
+        )
+    if attempt_id_int <= 0:
+        return _error(
+            404,
+            "attempt_not_found",
+            f"Không tìm thấy attempt Prove '{attempt_id}' của unit này.",
+        )
 
     # Đọc body trước khi kiểm tra/ghi DB: sau `await` không còn điểm nhường
     # event loop, tránh ghi đè attempt vừa được submit chuyển sang `graded`.
@@ -315,9 +333,9 @@ async def save_prove_answers(
     except ValidationError as exc:
         return _invalid_submission("Dữ liệu câu trả lời không hợp lệ.", _validation_detail(exc))
 
-    attempt = _get_prove_attempt(db, unit_id, attempt_id)
+    attempt = _get_prove_attempt(db, unit_id, attempt_id_int)
     if attempt is None:
-        return _attempt_not_found(attempt_id)
+        return _attempt_not_found(attempt_id_int)
     if attempt.status != "in_progress":
         return _attempt_not_in_progress(attempt)
 

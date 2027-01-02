@@ -394,6 +394,7 @@ button {
 
 .session-column {
   max-width: 720px;
+  margin-inline: auto;
 }
 
 .session-stepper {
@@ -510,7 +511,9 @@ button {
 
 .session-actions {
   display: flex;
-  gap: var(--s-3);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-4);
   margin-top: var(--s-5);
 }
 
@@ -543,8 +546,8 @@ button {
   display: flex;
   align-items: center;
   gap: var(--s-3);
-  min-height: 44px;
-  margin-top: var(--s-5);
+  min-height: 0;
+  margin-top: var(--s-3);
 }
 
 .session-save:empty {
@@ -593,6 +596,8 @@ button {
 .prove-prompt {
   margin-top: var(--s-3);
   font-weight: 500;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .prove-criteria {
@@ -696,6 +701,8 @@ button {
   padding-left: var(--s-3);
   border-left: 2px solid color-mix(in srgb, var(--ink-muted) 40%, transparent);
   font-size: var(--fs-small);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .prove-criterion-note {
@@ -708,6 +715,43 @@ button {
   margin-top: var(--s-2);
   color: var(--ink-muted);
   font-size: var(--fs-small);
+}
+
+.session-rich-text {
+  margin-top: var(--s-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.rich-code {
+  padding: 1px var(--s-1);
+  border-radius: var(--s-1);
+  background: var(--surface-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 0.9em;
+}
+
+.rich-pre {
+  margin: var(--s-3) 0 0;
+  padding: var(--s-3);
+  border-radius: var(--r-md);
+  background: var(--surface-muted);
+  overflow-x: auto;
+  line-height: 1.5;
+  white-space: pre;
+}
+
+.rich-pre code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: var(--fs-small);
+}
+
+/* Khối Prove đã có nền --surface-muted; code dùng --surface để tách nền rõ ràng. */
+.prove-task .rich-code,
+.prove-criterion .rich-code,
+.prove-task .rich-pre,
+.prove-criterion .rich-pre {
+  background: var(--surface);
 }
 
 @media (prefers-reduced-motion: reduce) {

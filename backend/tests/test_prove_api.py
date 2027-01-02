@@ -380,6 +380,13 @@ def test_put_answers_saves_and_validates(
     assert missing_attempt.status_code == 404
     assert missing_attempt.json()["error"]["code"] == "attempt_not_found"
 
+    non_numeric_attempt = client.put(
+        "/api/sessions/u1/prove/abc/answers",
+        json={"answers": {}},
+    )
+    assert non_numeric_attempt.status_code == 404
+    assert non_numeric_attempt.json()["error"]["code"] == "attempt_not_found"
+
     unknown_unit = client.put(
         "/api/sessions/missing/prove/999/answers",
         json={"answers": {}},

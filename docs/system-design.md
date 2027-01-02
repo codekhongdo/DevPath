@@ -20,7 +20,7 @@ Nguồn sự thật cho kiến trúc, tech stack, dữ liệu, API, pipeline AI.
 | Font | `@fontsource-variable/inter` (tự host, Vite đóng gói vào `dist`) | Giao diện nhất quán, không gọi CDN/Google Fonts lúc chạy; fallback font hệ thống |
 | Backend | Python 3.12+, FastAPI, Pydantic v2 | Async, schema rõ, dễ cho người dùng đọc/sửa |
 | ORM / DB | SQLAlchemy 2 (sync) + **SQLite** file local + Alembic | Một người dùng, zero setup; vẫn giữ đường nâng cấp PostgreSQL |
-| AI client | SDK `openai` (truyền `base_url`) | Đổi provider bằng `.env`; structured JSON + SSE stream |
+| AI client | `httpx` gọi trực tiếp `POST {LLM_BASE_URL}/chat/completions` (OpenAI-compatible) | M5 chốt Q1: nhẹ, kiểm soát timeout/retry/JSON/Pydantic, dễ mock; đổi provider bằng `.env` |
 | HTTP ra ngoài | `httpx` | GitHub REST API, kiểm tra link nguồn |
 | Chạy local | `uv` (backend), `npm` (frontend), `uvicorn` | Đơn giản, phổ biến |
 | Test | pytest (backend), Vitest (frontend) | Chuẩn; tester viết test tạm trong `.tmp-tests/` |
@@ -144,7 +144,7 @@ Tất cả chạy ở backend. Mỗi pipeline: prompt có version trong `backend
 
 **Chống AI tự xác nhận:** khi chấm, mỗi tiêu chí phải kèm trích dẫn/đoạn/dòng lấy từ bài làm; server kiểm tra trích dẫn có thật trong submission (chuẩn hoá khoảng trắng, kiểm trong câu trả lời của đúng task); không khớp → chấm lại 1 lần (tối đa 2 lượt gọi AI); sau lần 2 tiêu chí vẫn lỗi/thiếu trích dẫn → `unverifiable`, `met=false`, không tính vào bậc; attempt vẫn `graded` kèm cờ `unverifiable`; không ghi bậc nếu không có tiêu chí đạt rõ. **Ghi chú M6/M17 (chưa chốt):** attempt bị `unverifiable` có tính vào trần 3 lần thử hay không sẽ quyết định ở M6/M17. Bằng chứng chỉ đến từ đây, không từ `chat`.
 
-Client AI (M5): `backend/app/ai/client.py` `complete_json` gọi `POST {LLM_BASE_URL}/chat/completions` bằng `httpx`, timeout rõ ràng, retry tối đa 1 lần; thiếu env → `503 llm_not_configured` (nêu tên biến, không lộ giá trị); lỗi/timeout/JSON hỏng/sai schema sau retry → `502 ai_error`.
+Client AI (M5): `backend/app/ai/client.py` `complete_json` gọi `POST {LLM_BASE_URL}/chat/completions` bằng `httpx`, timeout rõ ràng, retry tối đa 1 lần; thiếu env → `503 llm_not_configured` (nêu tên biến, không lộ giá trị); lỗi/timeout/JSON hỏng/sai schema sau retry → `502 ai_error`. Cấu hình AI truyền qua dependency `get_ai_settings` trong router Prove (override được khi test) và đọc từ biến môi trường/`.env`; có thể trỏ `LLM_BASE_URL` sang stub local để kiểm chứng không cần khoá thật.
 
 ## 7. Luồng nghiệp vụ chính
 
@@ -163,7 +163,7 @@ Thứ tự ưu tiên cố định, không AI tự chọn:
 - `session_drafts` lưu tiến độ: stage, câu trả lời Probe, ghi chú Learn, bài làm dở; mở lại làm tiếp.
 - Probe: 1 câu kích hoạt, không tính evidence.
 - Learn: hiện `material_packs` verified/fallback + ô ghi chú + panel "Hỏi AI"; nút "Đã học xong" (không theo dõi thời gian).
-- M4 (tạm thời, tới khi M9 có `material_packs`): Probe/Learn lấy nội dung tĩnh từ `backend/seeds/session_content.json` qua `probe` + `learn` trong `GET /api/units/{unit_id}`; Prove/Commit chỉ là placeholder.
+- M4/M5 (tạm thời, tới khi M9 có `material_packs`): Probe/Learn lấy nội dung tĩnh từ `backend/seeds/session_content.json` qua `probe` + `learn` trong `GET /api/units/{unit_id}`; Prove đã chạy thật từ M5; Commit vẫn là placeholder (M6).
 - Prove (M5 text): `GET /sessions/{unit_id}/prove` trả attempt `in_progress` hiện có hoặc attempt `graded` gần nhất (tasks + answers + result, không gọi AI); `POST prove/start` sinh task (nếu đang có `in_progress` thì trả lại attempt đó không gọi AI; `attempt_no = số attempt prove đã graded + 1`; kiểm tra trần thử & buộc đổi cách nếu `attempt_no ≥ 3` thuộc M6/M17); `PUT /sessions/{unit_id}/prove/{attempt_id}/answers` autosave câu trả lời vào `attempts.answers_json`; `POST prove/submit` chấm, kiểm trích dẫn + chấm lại 1 lần, trả kết quả từng tiêu chí + căn cứ, `level_awarded`, `missing_points`, gợi ý blocker; trả lời thiếu → chỉ rõ ý thiếu. M5 không ghi `unit_evidence` và không Commit (M6).
 - Commit: ghi `unit_evidence` (nếu đủ điều kiện), ghi nợ mới (nếu có), đóng nháp; chuyển việc kế tiếp.
 

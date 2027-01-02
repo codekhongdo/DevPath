@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '../../components/Button'
+import { RichText } from '../../components/RichText'
 import { ErrorState } from '../../components/ErrorState'
 import { LoadingState } from '../../components/LoadingState'
 import {
@@ -223,6 +224,7 @@ export function ProveStep({ unitId, targetLevel }: ProveStepProps) {
     revisionRef.current += 1
     failedRef.current = false
     setAnswers(next)
+    setActionError((current) => (current?.kind === 'submit' ? null : current))
     setSaveStatus('saving')
     clearTimer()
     timerRef.current = window.setTimeout(flushSave, AUTOSAVE_DEBOUNCE_MS)
@@ -410,14 +412,16 @@ function ProveEditor({
                 <span className="badge">{KIND_LABELS[task.kind]}</span>
                 <h3 className="session-subtitle">Task {index + 1}</h3>
               </div>
-              <p className="prove-prompt">{task.prompt}</p>
+              <div className="prove-prompt">
+                <RichText text={task.prompt} />
+              </div>
               <div className="prove-criteria">
                 <p className="prove-criteria-title">Tiêu chí chấm</p>
                 <ul className="session-list">
                   {task.criteria.map((criterion) => (
                     <li key={criterion.id}>
                       <span className="prove-level">Bậc {criterion.level}:</span>{' '}
-                      {criterion.statement}
+                      <RichText text={criterion.statement} />
                     </li>
                   ))}
                 </ul>
@@ -430,6 +434,7 @@ function ProveEditor({
                   id={answerId}
                   className="session-textarea"
                   rows={5}
+                  spellCheck={false}
                   value={answers[task.id] ?? ''}
                   onChange={(event) => onChange(task.id, event.target.value)}
                   onBlur={onBlur}
@@ -440,7 +445,26 @@ function ProveEditor({
         })}
       </div>
 
-      <div className="session-save">
+      {actionError ? (
+        <div className="prove-state">
+          <ErrorState
+            title={actionErrorTitle(actionError)}
+            description={actionErrorDescription(actionError)}
+            onRetry={onRetrySubmit}
+          />
+        </div>
+      ) : null}
+
+      {missingTasks.length > 0 ? (
+        <p className="session-hint">
+          Còn thiếu câu trả lời cho: {missingTasks.map((task) => taskLabel(task.id, attempt.tasks)).join(', ')}.
+        </p>
+      ) : null}
+
+      <div className="session-actions session-actions-save">
+        <Button onClick={onSubmit} disabled={missingTasks.length > 0}>
+          Nộp bài
+        </Button>
         {saveStatus === 'saving' ? (
           <p className="session-save-text" role="status">
             Đang lưu…
@@ -462,28 +486,6 @@ function ProveEditor({
           </>
         ) : null}
       </div>
-
-      {actionError ? (
-        <div className="prove-state">
-          <ErrorState
-            title={actionErrorTitle(actionError)}
-            description={actionErrorDescription(actionError)}
-            onRetry={onRetrySubmit}
-          />
-        </div>
-      ) : null}
-
-      {missingTasks.length > 0 ? (
-        <p className="session-hint">
-          Còn thiếu câu trả lời cho: {missingTasks.map((task) => taskLabel(task.id, attempt.tasks)).join(', ')}.
-        </p>
-      ) : null}
-
-      <div className="session-actions">
-        <Button onClick={onSubmit} disabled={missingTasks.length > 0}>
-          Nộp bài
-        </Button>
-      </div>
     </>
   )
 }
@@ -499,7 +501,7 @@ function ProveResultView({ attempt, targetLevel, onRestart }: ProveResultViewPro
   const criterionStatements = new Map<string, string>()
   for (const task of attempt.tasks) {
     for (const criterion of task.criteria) {
-      criterionStatements.set(criterion.id, criterion.statement)
+      criterionStatements.set(`${task.id}:${criterion.id}`, criterion.statement)
     }
   }
 
@@ -543,17 +545,23 @@ function ProveResultView({ attempt, targetLevel, onRestart }: ProveResultViewPro
                       {statusLabel}
                     </span>
                   </div>
-                  {criterionStatements.get(item.criterion_id) ? (
-                    <p className="prove-criterion-statement">
-                      {criterionStatements.get(item.criterion_id)}
-                    </p>
+                  {criterionStatements.get(`${item.task_id}:${item.criterion_id}`) ? (
+                    <div className="prove-criterion-statement">
+                      <RichText
+                        text={criterionStatements.get(`${item.task_id}:${item.criterion_id}`) ?? ''}
+                      />
+                    </div>
                   ) : null}
                   {item.evidence_quote ? (
                     <p className="prove-quote">
-                      Căn cứ: “{item.evidence_quote}”
+                      Căn cứ: “<RichText text={item.evidence_quote} />”
                     </p>
                   ) : null}
-                  {item.note ? <p className="prove-criterion-note">{item.note}</p> : null}
+                  {item.note ? (
+                    <div className="prove-criterion-note">
+                      <RichText text={item.note} />
+                    </div>
+                  ) : null}
                 </li>
               )
             })}
@@ -564,7 +572,9 @@ function ProveResultView({ attempt, targetLevel, onRestart }: ProveResultViewPro
               <h3 className="prove-section-title">Ý còn thiếu</h3>
               <ul className="session-list">
                 {result.missing_points.map((point) => (
-                  <li key={point}>{point}</li>
+                  <li key={point}>
+                    <RichText text={point} />
+                  </li>
                 ))}
               </ul>
             </>

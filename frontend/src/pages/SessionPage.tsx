@@ -6,6 +6,7 @@ import { Card } from '../components/Card'
 import { ErrorState } from '../components/ErrorState'
 import { LoadingState } from '../components/LoadingState'
 import { PageHeader } from '../components/PageHeader'
+import { RichText } from '../components/RichText'
 import { ProveStep } from '../features/session/ProveStep'
 import {
   ApiError,
@@ -286,6 +287,7 @@ function SessionWorkspace({ unitId, unit, initialDraft }: SessionWorkspaceProps)
                 id="probe-answer"
                 className="session-textarea"
                 rows={5}
+                spellCheck={false}
                 placeholder="Viết ngắn gọn, kể cả 'chưa biết' cũng được"
                 value={draft.probe_answer}
                 onChange={(event) => updateDraft({ probe_answer: event.target.value })}
@@ -308,11 +310,15 @@ function SessionWorkspace({ unitId, unit, initialDraft }: SessionWorkspaceProps)
             {unit.learn ? (
               <div className="session-brief">
                 <h3 className="session-subtitle">Vì sao học?</h3>
-                <p>{unit.learn.why}</p>
+                <div className="session-rich-text">
+                  <RichText text={unit.learn.why} />
+                </div>
                 <h3 className="session-subtitle">Ý chính</h3>
                 <ul className="session-list">
                   {unit.learn.key_points.map((point) => (
-                    <li key={point}>{point}</li>
+                    <li key={point}>
+                      <RichText text={point} />
+                    </li>
                   ))}
                 </ul>
                 {unit.learn.self_questions.length > 0 ? (
@@ -320,7 +326,9 @@ function SessionWorkspace({ unitId, unit, initialDraft }: SessionWorkspaceProps)
                     <h3 className="session-subtitle">Tự hỏi lại</h3>
                     <ul className="session-list">
                       {unit.learn.self_questions.map((question) => (
-                        <li key={question}>{question}</li>
+                        <li key={question}>
+                          <RichText text={question} />
+                        </li>
                       ))}
                     </ul>
                   </>
@@ -337,6 +345,7 @@ function SessionWorkspace({ unitId, unit, initialDraft }: SessionWorkspaceProps)
                 id="learn-note"
                 className="session-textarea"
                 rows={4}
+                spellCheck={false}
                 placeholder="Ghi lại điều bạn muốn nhớ…"
                 value={draft.learn_note}
                 onChange={(event) => updateDraft({ learn_note: event.target.value })}

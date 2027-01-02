@@ -122,7 +122,12 @@ function parseUnitDetail(value: unknown): UnitDetail {
   if (probe !== null && probe !== undefined && typeof probe !== 'string') {
     throw new Error('Dữ liệu Probe không hợp lệ.')
   }
-  if (typeof value.target_level !== 'number') {
+  if (
+    typeof value.target_level !== 'number' ||
+    !Number.isInteger(value.target_level) ||
+    value.target_level < 1 ||
+    value.target_level > 3
+  ) {
     throw new Error('Dữ liệu unit không hợp lệ.')
   }
   return {
